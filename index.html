@@ -138,7 +138,7 @@ function mulai(h) {
   suara.mulai();
   harian = h;
   hasil = h ? baca() : [];
-  urutan = h ? soalHarian(HARI, SOAL.length) : acak([...SOAL.keys()]).slice(0, 7);
+  urutan = h ? soalHarian(HARI) : acak([...SOAL.keys()]).slice(0, 7);
   selam();
   lanjut();
 }

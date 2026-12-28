@@ -1,12 +1,17 @@
 const METER = [100, 300, 500, 800, 1000];
-const AWALAN = /^(kabupaten|kota|provinsi|negara|unsur|gunung|pulau|buah|sayur|kue|tari|candi|suku|ikan|burung|danau)\s+(?=\S)/;
+const AWALAN = "kabupaten kota provinsi negara unsur gunung pulau buah sayur kue tari candi suku ikan burung danau".split(" ");
 
-const rapikan = s => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9\s-]/g, "").trim()
-  .replace(AWALAN, "").replace(/[\s-]/g, "");
+// Kata depan umum atau kata yang sudah ada di pertanyaan boleh ditulis boleh tidak: "Soto Betawi" sama dengan "Betawi".
+const rapikan = (s, tanya = "") => {
+  const bersih = x => x.toLowerCase().replace(/\+/g, "plus").replace(/#/g, "sharp").normalize("NFD").replace(/[^a-z0-9\s-]/g, "").trim();
+  const kata = bersih(s).split(/\s+/), lewati = AWALAN.concat(bersih(tanya).split(/\s+/));
+  while (kata.length > 1 && lewati.includes(kata[0])) kata.shift();
+  return kata.join("").replace(/-/g, "");
+};
 
 const daftar = soal => soal.j.flatMap((teks, tingkat) => teks.split(",").map(x => {
   const ejaan = x.split("=").map(e => e.trim());
-  return { nama: ejaan[0], kunci: ejaan.map(rapikan), tingkat, meter: METER[tingkat] };
+  return { nama: ejaan[0], kunci: ejaan.map(e => rapikan(e, soal.t)), tingkat, meter: METER[tingkat] };
 }));
 
 // Benar jika a dan b sama atau beda satu huruf (salah, kurang, atau lebih).
@@ -18,7 +23,7 @@ function mirip(a, b) {
 }
 
 function cocokkan(soal, ketikan) {
-  const k = rapikan(ketikan);
+  const k = rapikan(ketikan, soal.t);
   if (!k) return null;
   const semua = daftar(soal);
   const tepat = semua.find(x => x.kunci.includes(k));
@@ -46,12 +51,17 @@ const benih = s => () => {
 
 const nomorHari = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 27)) / 864e5);
 
+// Riwayat bank soal: [hari mulai berlaku, jumlah soal]. Menambah soal? Taruh di akhir soal.js,
+// lalu tambah satu baris di sini dengan hari yang belum tiba, supaya selaman yang sedang berjalan tidak berubah.
+const BANK = [[0, 28], [3, 168]];
+
 // Soal tidak berulang sampai seluruh bank soal terpakai.
-function soalHarian(hari, jumlah) {
-  const perPutaran = Math.floor(jumlah / 7), putaran = Math.floor(hari / perPutaran);
-  const urut = acak([...Array(jumlah).keys()], benih(putaran));
-  const mulai = (hari - putaran * perPutaran) * 7;
+function soalHarian(hari) {
+  const [awal, jumlah] = BANK.filter(b => b[0] <= hari).pop() || BANK[0];
+  const perPutaran = Math.floor(jumlah / 7), putaran = Math.floor((hari - awal) / perPutaran);
+  const urut = acak([...Array(jumlah).keys()], benih(awal * 1000 + putaran));
+  const mulai = (hari - awal - putaran * perPutaran) * 7;
   return urut.slice(mulai, mulai + 7);
 }
 
-if (typeof module !== "undefined") module.exports = { rapikan, daftar, cocokkan, soalHarian, nomorHari };
+if (typeof module !== "undefined") module.exports = { rapikan, daftar, cocokkan, soalHarian, nomorHari, BANK };

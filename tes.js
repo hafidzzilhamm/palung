@@ -1,7 +1,7 @@
 // Jalankan: node tes.js
 const assert = require("assert");
 const { SOAL } = require("./soal.js");
-const { daftar, cocokkan, soalHarian, nomorHari } = require("./logika.js");
+const { daftar, cocokkan, soalHarian, nomorHari, BANK } = require("./logika.js");
 const cari = t => SOAL.find(s => s.t.includes(t));
 
 const ganda = [];
@@ -10,8 +10,8 @@ for (const s of SOAL) {
   const lihat = new Map();
   for (const x of daftar(s)) for (const k of x.kunci) {
     assert(k, "jawaban kosong: " + s.t);
-    if (lihat.has(k)) ganda.push(`${s.t}: "${lihat.get(k)}" dan "${x.nama}"`);
-    lihat.set(k, x.nama);
+    if (lihat.has(k) && lihat.get(k) !== x) ganda.push(`${s.t}: "${lihat.get(k).nama}" dan "${x.nama}"`);
+    lihat.set(k, x);
   }
 }
 assert.deepEqual(ganda, [], "jawaban ganda");
@@ -34,10 +34,25 @@ assert.equal(nama("gunung", "gunung bromo"), "Bromo");
 assert.equal(nama("jajanan", "onde onde"), "Onde-Onde");
 assert.equal(nama("buah", ""), undefined);
 
-const n = SOAL.length, h = Math.floor(n / 7);
-const sePutaran = [...Array(h).keys()].flatMap(i => soalHarian(i, n));
+// Awalan boleh ditulis boleh tidak, dan tanda baca yang membedakan jawaban tetap dibedakan.
+assert.equal(nama("jenis soto", "soto betawi"), "Betawi");
+assert.equal(nama("jenis soto", "betawi"), "Betawi");
+assert.equal(nama("dokter spesialis", "spesialis anak"), "Anak");
+assert.equal(nama("hari peringatan", "hari batik nasional"), "Batik");
+assert.equal(nama("pemrograman", "c"), "C");
+assert.equal(nama("pemrograman", "C++"), "C++");
+assert.equal(nama("pemrograman", "c#"), "C#");
+
+const jumlahPasti = { "surah": 114, "negara bagian Amerika": 50, "presiden Amerika": 45, "kitab dalam": 73, "nabi dan rasul": 25, "Wali Songo": 9, "zodiak": 12, "shio": 12, "Hijriah": 12, "huruf alfabet Yunani": 24, "ASEAN": 11, "Amerika Utara": 23, "Oseania": 14, "ibu kota negara di Afrika": 54, "kecamatan di Jakarta": 44, "di Sumatera Utara": 33, "di Sumatera Barat": 18, "kota di Aceh": 23, "di Lampung": 15, "di Sumatera Selatan": 17, "di Riau": 12, "Kalimantan Timur": 10, "Kalimantan Barat": 14, "Kalimantan Selatan": 13, "Sulawesi Selatan": 24, "Nusa Tenggara Timur": 21, "kota di Jambi": 11, "kota di Bali": 9, "Malaysia": 16, "rasi bintang": 88 };
+for (const [t, n] of Object.entries(jumlahPasti)) assert.equal(daftar(cari(t)).length, n, t);
+
+// Jadwal: bank terakhir memuat semua soal, tidak berulang dalam satu putaran, dan hari yang sudah lewat tidak berubah.
+const n = SOAL.length, [awalBank, isiBank] = BANK.at(-1), h = Math.floor(n / 7);
+assert.equal(isiBank, n, "tambah baris BANK di logika.js");
+const sePutaran = [...Array(h).keys()].flatMap(i => soalHarian(awalBank + i));
 assert.equal(new Set(sePutaran).size, h * 7);
-assert.deepEqual(soalHarian(9, n), soalHarian(9, n));
+assert.deepEqual(soalHarian(9), soalHarian(9));
+assert.deepEqual([0, 1, 2].map(soalHarian), [[17,20,2,24,26,27,18],[22,16,25,15,19,8,10],[6,14,1,4,23,9,21]]);
 assert.equal(nomorHari(new Date(2026, 11, 28, 23, 59)), 1);
 // Mesin Rust: ikan tidak boleh hilang, bertumpuk, atau menabrak kapal selam setelah 60 detik simulasi.
 const m = new WebAssembly.Instance(new WebAssembly.Module(require("fs").readFileSync(__dirname + "/mesin.wasm"))).exports;

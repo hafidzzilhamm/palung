@@ -12,6 +12,13 @@ Kalau `index.html` dibuka langsung dengan klik dua kali, permainan tetap jalan t
 
 Semua soal ada di `soal.js`. Tiap soal punya 5 tingkat jawaban, dari paling umum (100 m) sampai paling langka (1.000 m). Tingkat kelangkaan adalah perkiraan, bukan data survei.
 
+Kata yang sudah ada di pertanyaan tidak perlu ditulis ulang sebagai ejaan lain. Untuk "Sebutkan jenis soto", cukup tulis `Betawi`; pemain tetap boleh mengetik "Soto Betawi".
+
+Kalau menambah soal:
+
+1. Taruh soal baru di akhir daftar.
+2. Tambah satu baris di `BANK` (`logika.js`) berisi hari mulai berlaku dan jumlah soal yang baru. Pilih hari yang belum tiba, supaya selaman yang sedang berjalan tidak berganti soal.
+
 Setelah mengubah soal, jalankan tes: `node tes.js`
 
 ## Online gratis dengan GitHub Pages
