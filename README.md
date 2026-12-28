@@ -28,7 +28,7 @@ Di repo GitHub: Settings > Pages > Branch `main`, folder `/ (root)` > Save.
 | `laut.js` | Adegan 3D |
 | `audio.js` | Suara laut, mesin, gelembung, dan efek jawaban (dibuat langsung oleh browser) |
 | `rust/` dan `mesin.wasm` | Simulasi kawanan ikan dan pembentuk tebing |
-| `model/` | Model hewan |
+| `model/` | Model ikan barramundi (CC0) |
 
 ## Mengubah bagian Rust
 
@@ -44,7 +44,4 @@ cp target/wasm32-unknown-unknown/release/mesin.wasm ..
 
 Adegan laut ada di `laut.js`, memakai [three.js](https://threejs.org) 0.170.0 (MIT) dari CDN jsDelivr, jadi perlu internet. Kapal selam, kapal pinisi, tebing, karang, dan ubur-ubur dibuat dari kode.
 
-Kredit model di folder `model/` (tekstur dan geometri diperkecil):
-
-- `hiu.glb`, `gurita.glb`, `kakap.glb`: [Babylon.js Assets](https://github.com/BabylonJS/Assets), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- `barramundi.glb`: [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish), CC0
+Kakap merah, ekor kuning, hiu, dan gurita juga dibentuk dari kode, jadi bebas dipakai tanpa kredit. Satu-satunya model dari luar adalah `model/barramundi.glb`, dari Khronos glTF Sample Assets dengan lisensi CC0 (domain publik, tidak wajib kredit).

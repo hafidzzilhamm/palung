@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
 const JARAK = 15.86, DASAR = 60; // tinggi layar = 10 satuan pada z=0; total turun 60 satuan
 const yLayar = m => -1.2 - m / 7000 * DASAR; // y dunia di tengah layar
@@ -187,7 +186,7 @@ function loft(st, e = 2.6, nu = 48, nv = 36) {
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
     const u = i / nu, a = j / nv * Math.PI * 2, [x, y, w, h] = k.map(q => catmull(q, u));
     pos.push(x, y + pangkat(Math.sin(a), 2 / e) * Math.max(.002, h), pangkat(Math.cos(a), 2 / e) * Math.max(.002, w)); uv.push(u, j / nv);
-    if (i < nu && j < nv) { const q = i * (nv + 1) + j, b = q + nv + 1; idx.push(q, q + 1, b, b, q + 1, b + 1); }
+    if (i < nu && j < nv) { const q = i * (nv + 1) + j, b = q + nv + 1; idx.push(q, b, q + 1, b, b + 1, q + 1); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
@@ -471,41 +470,171 @@ scene.add(kapal);
 }
 
 /* ---------- Hewan ---------- */
-const hewan = [], campuran = [], lengan = [], kawanan = [];
+const hewan = [], kawanan = [];
 let perlu = true, W = 5; // perlu: paksa gambar ulang saat mode "kurangi gerakan"
-const normal = (gltf, panjang, putar) => {
-  const o = SkeletonUtils.clone(gltf.scene), bungkus = new THREE.Group(), isi = new THREE.Group();
-  o.updateMatrixWorld(true);
-  const kotak = new THREE.Box3().setFromObject(o), u = kotak.getSize(new THREE.Vector3()), k = panjang / Math.max(u.x, u.y, u.z);
-  isi.add(o); isi.scale.setScalar(k); isi.position.copy(kotak.getCenter(new THREE.Vector3())).multiplyScalar(-k);
-  bungkus.add(isi); bungkus.rotation.y = putar; bungkus.traverse(x => { x.frustumCulled = false; });
-  const luar = new THREE.Group(); luar.add(bungkus);
-  return luar;
-};
+
+/* Ikan, hiu, dan gurita di bawah ini dibentuk dari kode. Kepala menghadap +z, panjang -1..1.
+   Tekstur ikan: u < .76 untuk badan (ekor ke kepala, melingkar), sisanya untuk sirip. */
+const siripUV = u => .8 + u * .18;
+const duri = u => (.25 + .75 * smoothstep(u, 0, .14)) * (1 - .55 * smoothstep(u, .3, .62) + .32 * smoothstep(u, .62, .8) - .5 * smoothstep(u, .88, 1)) * (u < .6 ? 1 - .13 * Math.abs(Math.sin(u * 31)) : 1); // sirip punggung kakap
+const membulat = u => Math.sin(Math.PI * (u * .8 + .1)) ** .55;
+function sirip(a, b, c, d, tebal = .012, lekuk = 0, bentuk = () => 1) { // pangkal a-b, ujung d-c; bentuk(u) = tinggi relatif
+  const nu = bentuk === duri ? 30 : 12, nv = 7, V = [a, b, c, d].map(p => new THREE.Vector3(...p)), pos = [], uv = [], idx = [], P = new THREE.Vector3(), Q = new THREE.Vector3();
+  const n = V[1].clone().sub(V[0]).cross(V[3].clone().sub(V[0])).normalize();
+  for (const sisi of [1, -1]) for (let i = 0; i <= nu; i++) for (let k = 0; k <= nv; k++) {
+    const u = i / nu, w = k / nv;
+    P.lerpVectors(V[0], V[1], u); Q.lerpVectors(V[3], V[2], u); P.lerp(Q, w * bentuk(u) * (1 - lekuk * Math.sin(Math.PI * u)));
+    P.addScaledVector(n, sisi * tebal * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, u * .9 + .05)))) * (1 - w * .88));
+    pos.push(P.x, P.y, P.z); uv.push(siripUV(u), w);
+    if (i < nu && k < nv) { const q = (sisi > 0 ? 0 : (nu + 1) * (nv + 1)) + i * (nv + 1) + k, r = q + nv + 1; sisi > 0 ? idx.push(q, r, q + 1, r, r + 1, q + 1) : idx.push(q, q + 1, r, r, q + 1, r + 1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const titikUV = (g, u, v) => { const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, u, v); return g; };
+function rakit(badan, nu, nv, bagian, mata) {
+  const b = loft(badan, 2, nu, nv).rotateY(-Math.PI / 2), uv = b.attributes.uv;
+  const z0 = badan[0][0], pj = badan.at(-1)[0] - z0;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, clamp((b.attributes.position.getZ(i) - z0) / pj, 0, 1) * .76); // posisi sebenarnya di badan
+  const [x, y, z, r] = mata, geo = [b, ...bagian];
+  for (const s of [-1, 1]) {
+    geo.push(titikUV(new THREE.SphereGeometry(r, 14, 10).scale(.55, 1, 1).translate(s * x, y, z), .775, .75)); // bola mata
+    geo.push(titikUV(new THREE.SphereGeometry(r * .6, 12, 8).scale(.5, 1, 1).translate(s * (x + r * .32), y, z), .775, .25)); // pupil
+  }
+  return mergeGeometries(geo);
+}
+// warna(U ekor-kepala, y -1 perut..1 punggung, v) untuk badan; ws(u, tinggi) untuk sirip; iris = warna mata
+const kulit = (warna, ws, iris) => tekstur(512, (u, v) => {
+  v = 1 - v;
+  if (u < .762) return warna(Math.min(1, u / .76), Math.sin(v * Math.PI * 2), v);
+  if (u < .79) return v > .5 ? iris : [6, 7, 9];
+  return ws((u - .8) / .18, v);
+}, true);
+const campur = (a, b, k) => a.map((x, i) => lerp(x, b[i], clamp(k, 0, 1)));
+
+function buatIkan({ punggung, sisi, perut, pita, ekor, iris, tinggi }) {
+  const h = tinggi, B = [[-.74, 0, .022, .055], [-.6, 0, .045, .075], [-.3, .02, .1, .2 * h], [.05, .04, .145, .31 * h], [.38, .035, .15, .3 * h], [.66, 0, .115, .205 * h], [.88, -.04, .06, .1 * h], [.98, -.055, .022, .035], [1, -.055, .004, .006]];
+  const geo = rakit(B, 40, 26, [
+    sirip([0, .03, -.7], [0, -.03, -.7], [0, -.05, -.86], [0, .34 * h, -1.08], .012, 0), sirip([0, .03, -.7], [0, -.03, -.7], [0, -.34 * h, -1.08], [0, .05, -.86], .012, 0), // ekor bercagak
+    sirip([0, .24 * h, .42], [0, .06 * h, -.52], [0, .22 * h, -.66], [0, .5 * h, .2], .01, 0, duri),
+    sirip([0, -.17 * h, -.1], [0, -.05 * h, -.46], [0, -.17 * h, -.6], [0, -.38 * h, -.26], .01, 0, membulat),
+    ...[-1, 1].flatMap(s => [sirip([s * .138, .0, .42], [s * .14, -.11 * h, .39], [s * .25, -.2 * h, .0], [s * .24, -.05, .02], .006, -.1, membulat), sirip([s * .05, -.22 * h, .34], [s * .05, -.22 * h, .2], [s * .1, -.42 * h, .02], [s * .11, -.44 * h, .12], .006, 0, membulat)]),
+  ], [.083, .035 * h, .74, .042]);
+  const map = kulit((U, y, v) => {
+    const n = lapis(U * 14, v * 14, 4, 64), baris = v * 58, kol = U * 46 + (Math.floor(baris) % 2) * .5, sx = (kol % 1) - .5, sy = (baris % 1) - .5;
+    const sisik = U < .7 && U > .04 ? .82 + .3 * smoothstep(.62 - Math.hypot(sx, sy * .9), 0, .5) : 1; // tepi tiap sisik lebih gelap
+    let c = campur(campur(perut, sisi, smoothstep(y + n * .3, -.75, .1)), punggung, smoothstep(y + n * .25, .15, 1));
+    if (pita) c = campur(c, pita[0], smoothstep(.16 - Math.abs(y - pita[1]), 0, .1) * .9);
+    const insang = Math.abs(U - (.725 - .05 * y * y)); // tutup insang
+    const mulut = Math.abs(y + .12) < .16 && U > .955 ? .45 : 1, garis = U < .7 && Math.abs(y - .42 + U * .1) < .025 ? .72 : 1;
+    const k = sisik * mulut * garis * (1 - .4 * smoothstep(.014 - insang, 0, .01)) * (.86 + n * .28);
+    return c.map(x => x * k);
+  }, (u, w) => { const jari = .72 + .28 * Math.abs(Math.sin(u * 44 + w * 2)); return campur(campur(sisi, ekor, .55), ekor, w).map(x => x * jari * (1 - .3 * w)); }, iris);
+  return [geo, new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: .8, roughness: .34, metalness: .28, envMapIntensity: .9 })];
+}
+const kakapMerah = buatIkan({ punggung: [138, 34, 30], sisi: [205, 84, 70], perut: [236, 196, 184], ekor: [150, 40, 34], iris: [214, 120, 40], tinggi: 1.06 });
+const ekorKuning = buatIkan({ punggung: [44, 92, 128], sisi: [98, 156, 182], perut: [214, 226, 228], pita: [[226, 186, 52], .5], ekor: [222, 178, 40], iris: [206, 200, 170], tinggi: .74 });
+
+// Lenturan renang dari kepala ke ekor: kecepatan f, ayunan a
+const lentur = (f, a) => `float ek=smoothstep(.65,-1.,transformed.z);transformed.x+=sin(transformed.z*2.8+wt*${f.toFixed(1)}+float(gl_InstanceID)*1.7)*(${(a * .1).toFixed(3)}+${a.toFixed(3)}*ek*ek);`;
+function buatKawanan(geo, material, dalam, daftar) { // daftar: [m, jumlah, panjang, laju]
+  const mat = kaustik(material, lentur(6, .15));
+  for (const [m, banyak, panjang, laju] of daftar) {
+    const n = ringan ? Math.ceil(banyak * .65) : banyak, id = kawanan.length, im = new THREE.InstancedMesh(geo, mat, n);
+    im.frustumCulled = false; scene.add(im);
+    if (mesin) { const a = new Float32Array(mesin.memory.buffer, mesin.kawanan(id), n * 6); for (let i = 0; i < n; i++) a.set([rnd() * 5 - 2.5, rnd() * 2 - 1, -6 + rnd() * 3 - 1.5, -laju * 2, 0, 0], i * 6); }
+    kawanan.push({ im, id, siap: 0, rentang: panjang, y: yLayar(m), laju, dalam, ikan: [...Array(n)].map(() => ({ f: rnd() * 1.1, dx: (rnd() - .5) * 2.6, dy: (rnd() - .5) * 3.2, dz: (rnd() - .5) * 2.6, s: panjang * (.7 + rnd() * .5), g: rnd() * 6 })) });
+  }
+}
+const hadap = new THREE.Matrix4().makeRotationY(Math.PI / 2).scale(new THREE.Vector3(.5, .5, .5));
+buatKawanan(...kakapMerah, hadap, [[250, 26, .52, .5], [2150, 22, .55, .36]]);
+buatKawanan(...ekorKuning, hadap, [[800, 40, .46, .5]]);
 const loader = new GLTFLoader().setPath("model/");
 // Tekstur lewat <img>, bukan fetch(blob:), supaya lolos aturan keamanan halaman yang ketat.
 loader.register(parser => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: "tekstur-img" }; });
-const muat = (nama, fn) => loader.loadAsync(nama + ".glb").then(fn).then(() => { perlu = true; }).catch(e => console.warn("Model gagal dimuat:", nama, e));
+loader.loadAsync("barramundi.glb").then(g => {
+  let asal; g.scene.updateMatrixWorld(true); g.scene.traverse(x => { if (x.isMesh) asal = x; });
+  const kotak = new THREE.Box3().setFromObject(asal), u = kotak.getSize(new THREE.Vector3()), k = 1 / Math.max(u.x, u.y, u.z), c = kotak.getCenter(new THREE.Vector3());
+  buatKawanan(asal.geometry, asal.material, new THREE.Matrix4().makeRotationY(Math.PI / 2).scale(new THREE.Vector3(k, k, k)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)).multiply(asal.matrixWorld), [[1250, 9, 1.15, .34], [3050, 7, 1.35, .28], [4300, 6, 1.25, .24]]);
+  perlu = true;
+}).catch(e => console.warn("Model gagal dimuat:", e));
 
-// Kawanan ikan: satu InstancedMesh per kawanan, tiap ikan berenang melingkar dengan jalurnya sendiri.
-const LENTUR = "float ek=smoothstep(.6,-1.,transformed.z);transformed.x+=sin(transformed.z*2.8+wt*(6.+fract(instanceMatrix[3].y*3.)*.01)+float(gl_InstanceID)*1.7)*(.015+.15*ek*ek);";
-const KAWANAN = { kakap: [[250, 34, .42, .5], [800, 30, .5, .42], [2150, 22, .5, .36]], barramundi: [[1250, 9, 1.15, .34], [3050, 7, 1.35, .28], [4300, 6, 1.25, .24]] }; // [m, jumlah, panjang, laju]
-for (const [nama, daftar] of Object.entries(KAWANAN)) muat(nama, g => {
-  const o = normal(g, 1, Math.PI / 2); o.updateMatrixWorld(true);
-  let asal; o.traverse(x => { if (x.isMesh) asal = x; });
-  const mat = kaustik(asal.material, LENTUR);
-  mat.envMapIntensity = .8;
-  for (const [m, banyak, panjang, laju] of daftar) {
-    const n = ringan ? Math.ceil(banyak * .65) : banyak;
-    const im = new THREE.InstancedMesh(asal.geometry, mat, n); im.frustumCulled = false; scene.add(im);
-    const id = kawanan.length;
-    if (mesin) { const a = new Float32Array(mesin.memory.buffer, mesin.kawanan(id), n * 6); for (let i = 0; i < n; i++) a.set([rnd() * 5 - 2.5, rnd() * 2 - 1, -6 + rnd() * 3 - 1.5, -laju * 2, 0, 0], i * 6); }
-    kawanan.push({ im, id, siap: 0, rentang: panjang, y: yLayar(m), laju, dalam: asal.matrixWorld.clone(), ikan: [...Array(n)].map(() => ({ f: rnd() * 1.1, dx: (rnd() - .5) * 2.6, dy: (rnd() - .5) * 3.2, dz: (rnd() - .5) * 2.6, s: panjang * (.7 + rnd() * .5), g: rnd() * 6 })) });
+/* Hiu putih besar */
+{
+  const B = [[-.8, .02, .024, .028], [-.66, .012, .048, .046], [-.4, 0, .1, .112], [-.08, -.008, .162, .186], [.25, -.008, .186, .21], [.52, 0, .166, .182], [.74, .012, .121, .124], [.9, .028, .07, .064], [.985, .04, .022, .02], [1, .042, .004, .004]];
+  const geo = rakit(B, 64, 40, [
+    sirip([0, .165, .24], [0, .135, -.06], [0, .4, -.13], [0, .425, -.06], .02), // punggung
+    sirip([0, .03, -.74], [0, .0, -.86], [0, .36, -1.13], [0, .37, -1.07], .016), sirip([0, .03, -.8], [0, -.0, -.74], [0, -.25, -.93], [0, -.24, -.98], .016), // ekor
+    sirip([0, .075, -.47], [0, .062, -.55], [0, .11, -.62], [0, .115, -.58], .007), sirip([0, -.065, -.5], [0, -.055, -.57], [0, -.105, -.64], [0, -.11, -.6], .007),
+    ...[-1, 1].flatMap(s => [sirip([s * .15, -.09, .42], [s * .145, -.115, .19], [s * .5, -.27, -.03], [s * .5, -.255, .05], .016), sirip([s * .06, -.1, -.28], [s * .045, -.09, -.4], [s * .13, -.16, -.45], [s * .14, -.155, -.39], .008)]),
+  ], [.096, .06, .78, .0165]);
+  const map = kulit((U, y, v) => {
+    const n = lapis(U * 10, v * 10, 5, 64), halusnya = lapis(U * 90, v * 90, 2, 64), z = -.8 + U * 1.8; // z = posisi sepanjang badan
+    const batas = -.12 + (lapis(U * 22, v * 6 + 3, 3) - .45) * .5 - .25 * smoothstep(z, .7, 1); // batas abu-abu dan putih tidak rata
+    let c = campur([214, 218, 214], campur([98, 108, 114], [58, 68, 76], y), smoothstep(y, batas - .05, batas + .05));
+    let k = .84 + n * .24 + halusnya * .1;
+    for (let i = 0; i < 5; i++) if (Math.abs(y + .02) < .52 - i * .03) k *= 1 - .75 * smoothstep(.006 - Math.abs(z - (.5 - i * .035 - y * y * .06)), 0, .004); // celah insang
+    const rahang = -.62 + 1.5 * Math.max(0, .86 - z); // mulut melengkung di bawah moncong
+    if (z > .66 && z < .87) { const m = Math.abs(y - rahang); if (m < .07) { const gigi = m > .025 && y < rahang + .07 && Math.abs(((z * 90) % 1) - .5) < .3; c = gigi ? [236, 234, 226] : [58, 26, 28]; k = 1; } }
+    if (Math.abs(z - .93) < .008 && y < -.1 && y > -.5) k *= .3; // lubang hidung
+    return c.map(x => x * k);
+  }, (u, w) => campur([88, 98, 105], [52, 60, 67], w).map(x => x * (.88 + lapis(u * 9 + 5, w * 9, 3) * .28)), [16, 18, 20]);
+  const mat = kaustik(new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: .5, roughness: .5, metalness: .05, envMapIntensity: .7 }), lentur(1.9, .13));
+  [[3500, 5.6, .13], [5600, 6.4, .1]].forEach(([m, l, laju], i) => {
+    const im = new THREE.InstancedMesh(geo, mat, 1), g = new THREE.Group();
+    im.setMatrixAt(0, new THREE.Matrix4()); im.frustumCulled = false; im.rotation.y = Math.PI / 2; im.scale.setScalar(l / 2);
+    g.add(im); scene.add(g); hewan.push({ g, hiu: 1, y: yLayar(m) - .3, laju, i });
+  });
+}
+
+/* Gurita: delapan lengan bergelombang di kartu grafis lewat atribut lg = (sudut lengan, jarak dari badan) */
+{
+  const geo = [], tandai = (g, sudut, s) => { const n = g.attributes.position.count, a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 2] = sudut; a[i * 2 + 1] = typeof s === "function" ? s(i) : s; } g.setAttribute("lg", new THREE.BufferAttribute(a, 2)); geo.push(g); return g; };
+  const jalur = s => [.13 + .95 * s - .18 * s * s, -.02 - .62 * Math.sin(s * 1.9) + .30 * s ** 3], jari = s => .078 * (1 - s) ** .85 + .004, nu = ringan ? 22 : 34, nv = 10;
+  for (let l = 0; l < 8; l++) {
+    const A = (l + .5) / 8 * Math.PI * 2, ca = Math.cos(A), sa = Math.sin(A), pos = [], uv = [], idx = [], S = [];
+    const bingkai = s => { const [r, y] = jalur(s), [r2, y2] = jalur(s + .01), p = Math.hypot(r2 - r, y2 - y); return [r, y, -(y2 - y) / p, (r2 - r) / p]; }; // titik dan arah tegak lurus
+    for (let i = 0; i <= nu; i++) { const s = i / nu, [r, y, nr, ny] = bingkai(s), q = jari(s); for (let j = 0; j <= nv; j++) { const b = j / nv * Math.PI * 2, atas = Math.sin(b) * q, samping = Math.cos(b) * q, R = r + nr * atas; pos.push(R * ca - samping * sa, y + ny * atas, R * sa + samping * ca); uv.push(s * 3 + l * .37, j / nv); S.push(s); if (i < nu && j < nv) { const a = i * (nv + 1) + j, c = a + nv + 1; idx.push(a, c, a + 1, c, c + 1, a + 1); } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); tandai(g, A, i => S[i]);
+    for (let i = 0; i < (ringan ? 14 : 22); i++) for (const sisi of [-1, 1]) { // batil isap dua baris di sisi bawah lengan
+      const s = .1 + i / 26 + (sisi > 0 ? .018 : 0), [r, y, nr, ny] = bingkai(s), q = jari(s), R = r - nr * q * .86, m = q * .46 * sisi;
+      const b = titikUV(new THREE.SphereGeometry(q * .3, 7, 5), .02, .02); b.translate(R * ca - m * sa, y - ny * q * .86, R * sa + m * ca); tandai(b, A, s);
+    }
   }
-});
-const HIU = [[3500, 5.6, .13], [5600, 6.4, .1]], GURITA = [[1850, 2.3], [6900, 2.4]];
-muat("hiu", g => HIU.forEach(([m, l, laju], i) => { const o = normal(g, l, Math.PI / 2), mix = new THREE.AnimationMixer(o); mix.clipAction(g.animations[0]).play(); campuran.push(mix); scene.add(o); hewan.push({ g: o, hiu: 1, y: yLayar(m) + .4, laju, i }); }));
-muat("gurita", g => GURITA.forEach(([m, l], i) => { const o = normal(g, l, .5); o.traverse(b => { if (b.isBone && !/head|root|eye/i.test(b.name)) lengan.push({ b, q: b.quaternion.clone(), f: lengan.length }); }); scene.add(o); hewan.push({ g: o, x: .5, y: yLayar(m) + .6, z: -4, laju: .16, i }); }));
+  { // selaput di pangkal lengan
+    const n = 96, m = 7, pos = [], uv = [], idx = [], S = [];
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const a = i / n * Math.PI * 2, s = j / m * (.17 + .13 * Math.abs(Math.cos((a / (Math.PI * 2) * 8 - .5) * Math.PI))), [r, y] = jalur(s); pos.push(r * Math.cos(a), y + .015, r * Math.sin(a)); uv.push(a, s * 3); S.push(s * .8); if (i < n && j < m) { const q = i * (m + 1) + j, c = q + m + 1; idx.push(q, c, q + 1, c, c + 1, q + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); tandai(g, 0, i => S[i]);
+  }
+  // Mantel, kepala, dan corong
+  const mantel = bola(1, ringan ? 8 : 16), p = mantel.attributes.position, uvm = mantel.attributes.uv, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); uvm.setXY(i, uvm.getX(i) * 1.6, uvm.getY(i) * 1.6);
+    const k = v.y, lebar = .185 + .12 * smoothstep(k, -.2, .75) - .035 * Math.exp(-(((k + .12) / .16) ** 2)), kasar = 1 + (lapis(v.x * 5 + 20, v.y * 5 + v.z * 4 + 30, 4) - .45) * .13;
+    p.setXYZ(i, v.x * lebar * kasar, .2 + k * .34 * kasar, v.z * lebar * kasar - Math.max(0, k + .1) ** 1.5 * .26); // kantung badan condong ke belakang
+  }
+  for (let i = 0; i < p.count; i++) uvm.setXY(i, .1 + Math.atan2(p.getX(i), p.getZ(i)) / 6.283 * 2, p.getY(i) * 1.7);
+  mantel.computeVertexNormals(); tandai(mantel, 0, 0);
+  for (const s of [-1, 1]) {
+    tandai(titikUV(new THREE.SphereGeometry(.062, 18, 14), .3, .3), 0, 0).translate(s * .118, .135, .092);
+    tandai(titikUV(new THREE.SphereGeometry(.038, 18, 12), .02, .5), 0, 0).translate(s * .144, .138, .118);
+    tandai(titikUV(new THREE.SphereGeometry(.024, 14, 8).scale(1.15, .36, .5), .02, .98), 0, 0).rotateY(s * .87).translate(s * .164, .139, .137);
+  }
+  tandai(new THREE.CylinderGeometry(.03, .045, .16, 14, 1, true).toNonIndexed(), 0, 0).rotateZ(1.1).translate(.17, .02, .05);
+  const utuh = mergeGeometries(geo.map(g => g.index ? g.toNonIndexed() : g));
+  const map = tekstur(256, (x, y) => {
+    y = 1 - y;
+    if (x < .05 && y < .05) return [222, 190, 158]; if (x < .05 && y > .95) return [8, 6, 6]; if (x < .05 && Math.abs(y - .5) < .03) return [168, 118, 52];
+    const n = lapis(x * 8, y * 8, 5, 8), b = lapis(x * 16 + 4, y * 16, 3, 16), titik = smoothstep(lapis(x * 32, y * 32 + 5, 2, 32), .5, .62);
+    return campur(campur([92, 42, 30], [186, 96, 62], n * 1.9 - .4), [226, 176, 138], smoothstep(b, .5, .68) * .6).map(c => c * (1 - titik * .35));
+  }, true);
+  const mat = kaustik(new THREE.MeshPhysicalMaterial({ map, bumpMap: batuBump, bumpScale: 2, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: .6, side: THREE.DoubleSide }), `float ls=lg.y,la=lg.x;vec3 lr=vec3(cos(la),0.,sin(la)),lt=vec3(-sin(la),0.,cos(la));
+float lf=la*2.3;transformed+=lt*(sin(ls*5.5-wt*1.3+lf)*.24+sin(ls*10.-wt*1.9+lf*2.)*.05)*ls*ls;
+transformed.y+=(sin(ls*4.2-wt*1.05+lf*1.7)*.20+sin(lf)*.12)*ls*ls;transformed-=lr*(.5+.5*sin(wt*.8+lf))*.16*ls*ls;
+if(ls==0.&&transformed.y>.2)transformed.xz*=1.+sin(wt*1.6)*.035;`);
+  const asli = mat.onBeforeCompile; mat.onBeforeCompile = s => { asli(s); s.vertexShader = "attribute vec2 lg;\n" + s.vertexShader; };
+  [[1850, 1.45], [6900, 1.5]].forEach(([m, l], i) => { const o = new THREE.Mesh(utuh, mat); o.frustumCulled = false; o.scale.setScalar(l); o.rotation.set(.12, -.5, .1); scene.add(o); hewan.push({ g: o, x: .56, y: yLayar(m) + .7, z: -3.6, laju: .16, i }); });
+}
 
 /* Ubur-ubur tembus cahaya yang berdenyut */
 const nyala = { value: .5 };
@@ -648,13 +777,11 @@ function gambar(ms) {
   for (const h of hewan) {
     if (!(h.g.visible = Math.abs(h.y - cy) < 11)) continue;
     if (h.hiu) {
-      const a = -t * h.laju - 1.9 - h.i, sx = W * 1.1 + 4.5, sz = 4.2;
-      h.g.position.set(Math.cos(a) * sx, h.y + Math.sin(t * .3) * .4, Math.sin(a) * sz - 8.5);
+      const a = -t * h.laju + 2.45 - h.i * .3, sx = W * .8 + 2.8, sz = 3.6;
+      h.g.position.set(Math.cos(a) * sx, h.y + Math.sin(t * .3) * .4, Math.sin(a) * sz - 7.5);
       h.g.rotation.set(0, Math.atan2(Math.cos(a) * sz, Math.sin(a) * sx), 0);
     } else h.g.position.set(h.x * W + Math.sin(t * h.laju * 2 + h.i) * .4, Math.min(-2.5, h.y + Math.sin(t * .5 + h.i * 2) * .3), h.z);
   }
-  for (const l of lengan) l.b.quaternion.copy(l.q).multiply(q.setFromEuler(e.set(Math.sin(t * 1.1 + l.f * .7) * .09, 0, Math.cos(t * .9 + l.f * .5) * .09)));
-  campuran.forEach(m => m.update(dt * .8));
   renderer.render(scene, camera);
 }
 ukuran(); ukurRuang(); offY = tujuY;
