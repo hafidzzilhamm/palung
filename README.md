@@ -44,4 +44,13 @@ cp target/wasm32-unknown-unknown/release/mesin.wasm ..
 
 Adegan laut ada di `laut.js`, memakai [three.js](https://threejs.org) 0.170.0 (MIT) dari CDN jsDelivr, jadi perlu internet. Kapal selam, kapal pinisi, tebing, karang, dan ubur-ubur dibuat dari kode.
 
+Efek yang dipakai, semuanya ditulis di `laut.js` tanpa library tambahan:
+
+- **Tekstur PBR prosedural**: warna, normal, oklusi, kekasaran, dan logam dihitung saat game dimuat.
+- **Pantulan planar**: adegan digambar ulang dari kamera cermin di permukaan laut.
+- **Cahaya volumetrik**: sinar matahari dan lampu kapal selam ditelusuri per piksel, lengkap dengan bayangannya.
+- **Bloom emisif**, **tone mapping ACES**, dan **color grading** yang berubah menurut kedalaman.
+
+Kalau perangkat tidak sanggup 30 fps, efek dilepas satu per satu: pantulan, cahaya volumetrik, bayangan, lalu resolusi.
+
 Kakap merah, ekor kuning, hiu, dan gurita juga dibentuk dari kode, jadi bebas dipakai tanpa kredit. Satu-satunya model dari luar adalah `model/barramundi.glb`, dari Khronos glTF Sample Assets dengan lisensi CC0 (domain publik, tidak wajib kredit).
