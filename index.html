@@ -1,72 +1,87 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <title>Palung</title>
-<meta name="claude:search" content="Game trivia harian berbahasa Indonesia. Pemain menjawab 7 pertanyaan dalam 20 detik; makin langka jawabannya, makin dalam bajaj selam turun ke palung laut. Pemandangan laut 3D realistis dengan kapal pinisi, ikan, hiu, dan ubur-ubur. Mirip Krillion, rare-answer trivia.">
+<meta name="claude:search" content="Game trivia harian berbahasa Indonesia. Pemain menjawab 7 pertanyaan dalam 20 detik; makin langka jawabannya, makin dalam kapal selam riset turun ke palung laut. Pemandangan laut 3D realistis dengan kapal pinisi, karang, ikan, dan hiu. Mirip Krillion, rare-answer trivia.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<meta name="theme-color" content="#04182a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#0b3340;--aksen:#ff5a4a}
+:root{color-scheme:dark;--ink:#f2f8fa;--redup:#b3cbd5;--garis:#ffffff24;--cyan:#7fdcea}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{font:500 17px/1.45 "Baloo 2",system-ui,sans-serif;color:var(--ink);background:#04141d;overflow:hidden;position:relative}
-#dunia{position:absolute;inset:0 0 auto;height:700vh;transition:transform 2s cubic-bezier(.4,0,.2,1);
-background:linear-gradient(#ffd9a8 0,#ffeccb 62vh,#19b5b8 62vh,#0d8fa3 130vh,#0a5f7f 240vh,#083a58 380vh,#06212f 520vh,#030d14 700vh)}
-#dunia svg{position:absolute;overflow:visible}
-#pinisi{width:min(300px,64vw);left:4%;top:62vh;transform:translateY(-88%)}
-.hewan{width:clamp(80px,20vw,170px)}
-#bajaj{position:absolute;left:50%;bottom:7%;width:clamp(120px,24vw,180px);margin-left:calc(clamp(120px,24vw,180px)/-2);animation:apung 3s ease-in-out infinite alternate}
-@keyframes apung{to{transform:translateY(-9px) rotate(-2deg)}}
-main{position:relative;height:100%;max-width:640px;margin:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
-main>*{pointer-events:auto}
-#atas{display:flex;justify-content:space-between;align-items:center;font-weight:700}
-#atas span{background:#fff;border-radius:99px;padding:4px 16px}
-#panel{background:#fff;border-radius:24px;padding:18px 20px;max-height:calc(100% - 50px);overflow:auto;box-shadow:0 8px 0 #0003}
-h1{font-size:52px;font-weight:800;line-height:1;margin:0 0 6px}
-h2{font-size:clamp(22px,5.4vw,28px);font-weight:700;line-height:1.15;margin:0 0 12px;text-wrap:balance}
-p{margin:0 0 12px}
-button,input{font:inherit;min-height:48px;border-radius:14px}
-button{border:0;padding:8px 20px;font-weight:700;background:var(--aksen);color:#2b0703;cursor:pointer}
-button.lain{background:#d8f0ef;color:var(--ink)}
-input{flex:1;width:100%;border:2px solid var(--ink);padding:8px 14px;background:#fff;color:var(--ink)}
-:focus-visible{outline:3px solid #0a5f7f;outline-offset:2px}
-.baris{display:flex;gap:10px;flex-wrap:wrap}
-form.baris{flex-wrap:nowrap}
-#waktu{height:10px;border-radius:9px;background:#d8f0ef;margin-bottom:12px;overflow:hidden}
-#waktu i{display:block;height:100%;background:var(--aksen)}
-#pesan{min-height:25px;margin:8px 0 0}
-.dalam{font-size:44px;font-weight:800;line-height:1;margin-bottom:6px}
-ol{list-style:none;padding:0;margin:0 0 14px}
-li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #0b334026;line-height:1.25}
-li small{display:block;font-size:14px}li b{flex:none}
-@media(prefers-reduced-motion:reduce){#dunia{transition:none}#bajaj{animation:none}}
-#laut{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tigade #dunia,.tigade #bajaj{display:none}
-.tigade #panel{box-shadow:0 18px 50px #00141d66}
-#kredit{font-size:13px;margin:14px 0 0;color:#3d5f69}#kredit a{color:inherit}
+body{font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#2b8ea6,#0b3f5e 45%,#04182a);overflow:hidden;position:relative}
+#laut{position:absolute;inset:0;width:100%;height:100%;display:block;animation:muncul 1.2s}
+@keyframes muncul{from{opacity:0}}
+#gelap{position:absolute;inset:0;background:#010a14;opacity:0;transition:opacity 2.5s}
+.tigade #gelap,.tigade #cadangan{display:none}
+#cadangan{position:absolute;left:50%;top:38%;width:min(230px,52vw);transform:translate(-50%,-50%)}
+main{position:absolute;left:0;right:0;top:0;height:100%;max-width:1120px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#atas{display:flex;align-items:center;gap:16px;min-height:44px}
+#atas strong{font-weight:700;letter-spacing:.14em;font-size:15px}
+#langkah{display:flex;gap:5px;flex:1;max-width:260px;margin-left:auto}
+#langkah i{flex:1;height:3px;border-radius:3px;background:#ffffff3d;transition:background .5s}
+#langkah i.isi{background:var(--ink)}#langkah i.kini{background:var(--cyan)}
+#suara{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#04182a80;border:1px solid var(--garis);display:grid;place-items:center;color:var(--ink)}
+#suara svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#suara[aria-pressed=true] .bunyi,#suara[aria-pressed=false] .diam{display:none}
+#tengah{flex:1;min-height:0;display:flex;justify-content:space-between;container-type:size;text-shadow:0 1px 14px #00182acc}
+#meter{font-weight:300;font-size:clamp(40px,11vw,68px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#meter small{font-size:.38em;font-weight:500;letter-spacing:0;margin-left:.2em}
+#zona{color:#dcebf0;font-size:15px;margin-top:6px}
+#skala{position:relative;width:64px;margin:8px 0;font-size:13px;color:#dcebf0;font-variant-numeric:tabular-nums}
+#skala::before{content:"";position:absolute;right:3px;top:0;bottom:0;width:2px;border-radius:2px;background:#ffffff40}
+#skala b{position:absolute;right:3px;top:0;width:2px;border-radius:2px;background:var(--cyan)}
+#skala b::after{content:"";position:absolute;right:-4px;bottom:-5px;width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px #7fdcea55}
+#skala span{position:absolute;right:16px;transform:translateY(-50%)}
+@container (max-height:150px){#skala{display:none}#meter{font-size:34px}}
+body::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,#04182ab3,#04182a00 55%),linear-gradient(260deg,#04182a8c,#04182a00 25%);transition:opacity .8s}
+body.beranda::after{opacity:0}
+main{z-index:1}
+.beranda #tengah>*,.beranda #langkah{visibility:hidden}
+#panel{width:100%;max-width:620px;margin:0 auto;background:#061c2ee0;border:1px solid var(--garis);border-radius:20px;padding:20px;max-height:100%;overflow:auto;flex:none}
+@media(hover:hover) and (pointer:fine){#panel{background:#061c2e9c;backdrop-filter:blur(18px) saturate(1.2)}}
+.akhir #tengah{flex:0 1 96px}.akhir #panel{flex:0 1 auto}
+h1{font-size:clamp(38px,10vw,52px);font-weight:700;line-height:1.05;letter-spacing:-.03em;margin:0 0 8px}
+h2{font-size:clamp(20px,5.2vw,25px);font-weight:600;line-height:1.25;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 16px;color:var(--redup)}
+button,input{font:inherit;min-height:48px;border-radius:12px}
+button{border:1px solid transparent;padding:8px 20px;font-weight:600;background:var(--ink);color:#062033;cursor:pointer;transition:background .2s,transform .1s}
+button:active{transform:scale(.98)}
+button.lain{background:#ffffff14;border-color:var(--garis);color:var(--ink)}
+@media(hover:hover){button:hover{background:#cfeef4}button.lain:hover,#suara:hover{background:#ffffff2b}}
+input{flex:1;width:100%;border:1px solid #ffffff57;padding:8px 14px;background:#02101c99;color:var(--ink)}
+input::placeholder{color:#a5bfca}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.baris{display:flex;gap:10px;flex-wrap:wrap}.baris button{flex:1 1 150px}
+form.baris{flex-wrap:nowrap}form.baris button{flex:none}
+.goyang{animation:goyang .3s}@keyframes goyang{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#jam{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--redup)}
+#jam output{min-width:2.6em;text-align:right}
+#waktu{flex:1;height:3px;border-radius:3px;background:#ffffff2b;overflow:hidden}
+#waktu i{display:block;height:100%;background:var(--cyan);transform-origin:left}
+.mepet #waktu i{background:#ff8a73}.mepet output{color:#ffb3a3}
+#pesan{min-height:24px;margin:10px 0 0;font-size:15px}
+.dalam{font-size:clamp(36px,10vw,46px);font-weight:300;letter-spacing:-.03em;line-height:1.05;margin-bottom:6px}
+ol{list-style:none;padding:0;margin:0 0 16px}
+li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--garis);line-height:1.3}
+li small{display:block;font-size:13px;color:var(--redup)}li b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+#kredit{font-size:13px;margin:14px 0 0}#kredit a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-</head><body>
-<div id="dunia" aria-hidden="true">
-<svg id="pinisi" viewBox="0 0 300 220"><path d="M92 20v150M190 6v164" stroke="#5b2e1c" stroke-width="6"/><path d="M96 24q60 50 50 126H96z" fill="#fff"/><path d="M194 10q66 60 56 140h-56z" fill="#fff"/><path d="M88 34q-46 60-66 116h66z" fill="#ff5a4a"/><path d="M186 20q-34 60-32 130h32z" fill="#ffe3c2"/><path d="M8 158q70 20 150 14t138-26q-12 60-48 70H56Q22 206 8 158z" fill="#7a3d23"/><path d="M20 182q80 20 262-10-10 32-34 44H56q-24-8-36-34z" fill="#5b2e1c"/><path d="M296 146l-60 12" stroke="#5b2e1c" stroke-width="6"/></svg>
-</div>
-<svg id="bajaj" viewBox="0 0 180 140" aria-hidden="true"><path d="M150 84l24-16v44z" fill="#b8321f"/><path d="M22 74Q24 20 78 20h42q34 0 36 54v22q0 16-16 16H34Q14 112 12 96q0-16 10-22z" fill="#ff5a4a"/><path d="M12 92h144v4q0 16-16 16H34Q14 112 12 92z" fill="#cf3b2a"/><path d="M34 72q4-40 42-40v40z" fill="#c9f5f2"/><path d="M86 32h28q24 0 26 40H86z" fill="#c9f5f2"/><path d="M42 66q4-24 22-28l-14 30z" fill="#fff"/><circle cx="106" cy="54" r="11" fill="#9c5a3c"/><path d="M94 52q0-15 13-15t12 13z" fill="#1c1c28"/><path d="M90 72q2-9 16-9t16 9z" fill="#ffe3c2"/><circle cx="102" cy="55" r="1.8"/><path d="M70 20v-14h16" fill="none" stroke="#cf3b2a" stroke-width="7"/><circle cx="16" cy="88" r="8" fill="#fff3b0"/><g fill="#1f2a33"><circle cx="42" cy="114" r="15"/><circle cx="126" cy="114" r="15"/></g><g fill="#9fb4ba"><circle cx="42" cy="114" r="6"/><circle cx="126" cy="114" r="6"/></g></svg>
-<main><div id="atas"><span id="ke">Palung</span><span id="meter">0 m</span></div><section id="panel"></section></main>
-<script src="soal.js"></script><script src="logika.js"></script>
+</head><body class="beranda">
+<div id="gelap"></div>
+<svg id="cadangan" viewBox="0 0 230 120" aria-hidden="true"><path d="M70 28h90q50 4 58 32-10 26-58 30H70z" fill="#e6ecec"/><path d="M78 30q40-20 92 0z" fill="#e5a021"/><circle cx="66" cy="59" r="35" fill="#bfeaf0" opacity=".45"/><path d="M96 28v62" stroke="#8b989e" stroke-width="6"/><rect x="40" y="96" width="150" height="14" rx="7" fill="#cfd8d9"/><path d="M200 44l22-14v58l-22-14z" fill="#e5a021"/></svg>
+<main><header id="atas"><strong>PALUNG</strong><div id="langkah" role="img" aria-label="Kemajuan soal"></div><button id="suara" aria-label="Matikan suara" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="bunyi" d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/><path class="diam" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
+<div id="tengah"><div><div id="meter"></div><div id="zona"></div></div><div id="skala" aria-hidden="true"><b></b><span style="top:0">0</span><span style="top:50%">3.500</span><span style="top:100%">7.000</span></div></div>
+<section id="panel"></section></main>
+<script src="soal.js"></script><script src="logika.js"></script><script src="audio.js"></script>
 <script>{
 const $ = s => document.querySelector(s), panel = $("#panel");
-const DETIK = 20, ZONA = ["Permukaan", "Terumbu karang", "Zona senja", "Zona gelap", "Dasar palung"];
+const DETIK = 20, LANGKA = ["Umum", "Cukup umum", "Jarang", "Langka", "Sangat langka"];
+// Zona laut menurut oseanografi: [batas atas (m), nama]
+const ZONA = [[6000, "Zona hadal, wilayah palung"], [4000, "Zona abisal"], [1000, "Zona tengah malam"], [200, "Zona senja"], [1, "Zona cahaya"], [0, "Permukaan laut"]];
 const angka = n => n.toLocaleString("id-ID") + " m";
-
-const GAMBAR = {
-penyu: '<path d="M30 60L4 92l40-12M96 62l26 32-44-14" fill="#4f8f4a"/><path d="M22 54q38-52 84 0-42 34-84 0z" fill="#2f6b45"/><path d="M44 42l18-12 20 10-4 18H50z" fill="#5fae62"/><circle cx="118" cy="46" r="13" fill="#6fbf6a"/><circle cx="122" cy="43" r="2.5"/>',
-pari: '<path d="M64 20q60 16 62 44-34-8-44 20l-18 8-18-8Q36 56 2 64q2-28 62-44z" fill="#123f5e"/><path d="M64 90q6 24-8 38" fill="none" stroke="#123f5e" stroke-width="4"/><path d="M52 40l-8 14M76 40l8 14" stroke="#c9f5f2" stroke-width="4"/>',
-gurita: '<g fill="none" stroke="#e8794f" stroke-width="11" stroke-linecap="round"><path d="M42 66Q36 100 10 98M54 72q0 36-20 46M74 72q0 36 20 46M86 66q6 34 32 32M64 72v44"/></g><path d="M34 60Q26 8 64 8t30 52q-6 22-30 22T34 60z" fill="#ff9468"/><circle cx="52" cy="52" r="7" fill="#fff"/><circle cx="76" cy="52" r="7" fill="#fff"/><circle cx="53" cy="53" r="3"/><circle cx="75" cy="53" r="3"/>',
-ubur: '<g fill="none" stroke="#ffb3c7" stroke-width="4"><path d="M38 60q-10 24 0 40t-4 28M56 62q8 24 0 40t2 28M74 62q-8 24 0 40t-2 28M92 60q10 24 0 40t4 28"/></g><path d="M22 62q2-54 43-54t43 54q-10-8-21 0-11-8-22 0-11-8-22 0-11-8-21 0z" fill="#ff8fae"/><path d="M36 44q4-24 24-26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-rajalaut: '<path d="M14 66q30-30 74-18l34-20-4 38 6 34-38-16q-44 14-72-18z" fill="#3f6f96"/><path d="M48 46l8-22 16 20M50 84l4 22 18-20" fill="#2c5272"/><circle cx="32" cy="60" r="4" fill="#fff"/><g fill="#a9cde0"><circle cx="58" cy="62" r="3"/><circle cx="74" cy="72" r="3"/><circle cx="84" cy="58" r="3"/></g>',
-sungut: '<path d="M62 34Q44 2 18 22" fill="none" stroke="#6b5a72" stroke-width="4"/><circle cx="17" cy="26" r="18" fill="#c8ffe9" opacity=".25"/><circle cx="17" cy="26" r="8" fill="#c8ffe9"/><path d="M12 74q20-46 66-40 20 4 28 22l20-14-4 32 4 28-22-14q-16 24-50 20-32-4-42-34z" fill="#5a4761"/><path d="M12 74q20 6 42 0-8 20-28 22-10-8-14-22z" fill="#1a0f1c"/><path d="M16 75l5 10 5-9 6 10 5-10 6 8 4-9" fill="#fff"/><circle cx="52" cy="56" r="6" fill="#fff"/><circle cx="50" cy="57" r="3"/>'};
-// [gambar, kedalaman (m), posisi samping]
-[["penyu",400,"left:4%"],["pari",1000,"right:4%"],["gurita",1900,"left:5%"],["ubur",2700,"right:6%"],["penyu",3300,"left:3%"],["rajalaut",4000,"right:4%"],["ubur",4800,"left:7%"],["sungut",5600,"right:4%"],["rajalaut",6300,"left:4%"],["sungut",7000,"right:5%"]]
-.forEach(([g, m, sisi]) => $("#dunia").insertAdjacentHTML("beforeend", `<svg class="hewan" viewBox="0 0 130 130" style="${sisi};top:${m / 7000 * 600 + 72}vh">${GAMBAR[g]}</svg>`));
 
 const HARI = nomorHari(new Date()), KUNCI = "palung-" + HARI;
 const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch { return []; } };
@@ -76,20 +91,52 @@ let harian, urutan, hasil, jam;
 const total = () => hasil.reduce((a, h) => a + h.meter, 0);
 
 function selam() {
-  $("#meter").textContent = angka(total());
   window.kedalaman = total();
-  $("#dunia").style.transform = `translateY(${-total() / 7000 * 600}vh)`;
+  $("#gelap").style.opacity = total() / 7000 * .85;
+  $("#langkah").innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="${i < hasil.length ? "isi" : i === hasil.length ? "kini" : ""}"></i>`).join("");
+  $("#langkah").setAttribute("aria-label", `${hasil.length} dari 7 soal selesai`);
 }
+
+// Indikator mengikuti posisi kapal selam yang sebenarnya, bukan langsung lompat ke angka akhir.
+let tampil = -1;
+(function indikator() {
+  requestAnimationFrame(indikator);
+  const m = Math.round(window.kedalamanKini ?? window.kedalaman ?? 0);
+  if (m === tampil) return;
+  tampil = m;
+  $("#meter").innerHTML = `${m.toLocaleString("id-ID")}<small>m</small>`;
+  $("#zona").textContent = ZONA.find(z => m >= z[0])[1];
+  $("#skala b").style.height = m / 70 + "%";
+})();
+
+// Ganti isi panel dengan transisi halus.
+function isi(html, kelas = "") {
+  document.body.classList.remove("beranda", "akhir", "mepet");
+  if (kelas) document.body.classList.add(kelas);
+  panel.innerHTML = html;
+  panel.scrollTop = 0;
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) panel.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
+}
+
+// Saat keyboard HP terbuka, tata letak mengecil ke bagian layar yang masih terlihat.
+const vv = window.visualViewport;
+const pas = () => { const m = $("main"), k = vv.height < innerHeight - 80 && vv.scale === 1; m.style.height = k ? vv.height + "px" : ""; m.style.top = k ? vv.offsetTop + "px" : ""; };
+if (vv) { vv.addEventListener("resize", pas); vv.addEventListener("scroll", pas); }
+
+const tombolSuara = () => { $("#suara").setAttribute("aria-pressed", suara.bisu); $("#suara").setAttribute("aria-label", suara.bisu ? "Nyalakan suara" : "Matikan suara"); };
+$("#suara").onclick = () => { suara.ganti(); tombolSuara(); };
+tombolSuara();
 
 function awal() {
   const lama = baca();
-  panel.innerHTML = `<h1>Palung</h1><p>Tujuh pertanyaan, ${DETIK} detik per soal. Makin langka jawabanmu, makin dalam bajajmu menyelam.</p>
-  <div class="baris"><button id="main">${lama.length > 6 ? "Lihat hasil hari ini" : lama.length ? "Lanjutkan selaman" : "Selam hari ini"}</button><button id="latihan" class="lain">Latihan bebas</button></div><p id="kredit">Model hewan: <a href="https://github.com/BabylonJS/Assets">Babylon.js Assets</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, diperkecil) dan Khronos (CC0).</p>`;
+  isi(`<h1>Palung</h1><p>Tujuh pertanyaan, ${DETIK} detik per soal. Makin langka jawabanmu, makin dalam kapal selammu turun ke palung.</p>
+  <div class="baris"><button id="main">${lama.length > 6 ? "Lihat hasil hari ini" : lama.length ? "Lanjutkan selaman" : "Selam hari ini"}</button><button id="latihan" class="lain">Latihan bebas</button></div><p id="kredit">Model hewan: <a href="https://github.com/BabylonJS/Assets">Babylon.js Assets</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, diperkecil) dan Khronos (CC0).</p>`, "beranda");
   $("#main").onclick = () => mulai(true);
   $("#latihan").onclick = () => mulai(false);
 }
 
 function mulai(h) {
+  suara.mulai();
   harian = h;
   hasil = h ? baca() : [];
   urutan = h ? soalHarian(HARI, SOAL.length) : acak([...SOAL.keys()]).slice(0, 7);
@@ -101,16 +148,23 @@ const lanjut = () => hasil.length < 7 ? tanya() : akhir();
 
 function tanya() {
   const soal = SOAL[urutan[hasil.length]], batas = Date.now() + DETIK * 1000;
-  $("#ke").textContent = `Soal ${hasil.length + 1} dari 7`;
-  panel.innerHTML = `<div id="waktu"><i></i></div><h2>${soal.t}</h2>
+  isi(`<div id="jam"><span>Soal ${hasil.length + 1} dari 7</span><div id="waktu"><i></i></div><output aria-hidden="true">${DETIK} dtk</output></div><h2>${soal.t}</h2>
   <form class="baris"><input id="jawab" aria-label="Jawabanmu" placeholder="Ketik satu jawaban" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button>Jawab</button></form>
-  <p id="pesan" role="status"></p>`;
+  <p id="pesan" role="status"></p>`);
+  let detikLalu = DETIK;
   const kotak = $("#jawab");
   kotak.focus();
   clearInterval(jam);
   jam = setInterval(() => {
     const sisa = batas - Date.now();
-    $("#waktu i").style.width = Math.max(0, sisa / DETIK / 10) + "%";
+    $("#waktu i").style.transform = `scaleX(${Math.max(0, sisa / DETIK / 1000)})`;
+    const dtk = Math.max(0, Math.ceil(sisa / 1000));
+    if (dtk !== detikLalu) {
+      detikLalu = dtk;
+      $("#jam output").textContent = dtk + " dtk";
+      document.body.classList.toggle("mepet", dtk <= 5);
+      if (dtk && dtk <= 5) suara.detik();
+    }
     if (sisa <= 0) nilai(soal, null);
   }, 100);
   $("form").onsubmit = e => {
@@ -120,6 +174,8 @@ function tanya() {
     if (x) return nilai(soal, x);
     $("#pesan").textContent = `"${kotak.value.trim()}" tidak ada di daftar. Coba yang lain!`;
     kotak.select();
+    suara.salah();
+    kotak.classList.remove("goyang"); void kotak.offsetWidth; kotak.classList.add("goyang");
   };
 }
 
@@ -127,21 +183,21 @@ function nilai(soal, x) {
   clearInterval(jam);
   hasil.push({ nama: x ? x.nama : "Waktu habis", meter: x ? x.meter : 0 });
   if (harian) simpan(hasil);
+  x ? suara.benar(x.tingkat) : suara.habis();
   selam();
   const contoh = acak(daftar(soal).filter(y => y.tingkat === 4 && y !== x && y.nama !== x?.nama)).slice(0, 3).map(y => y.nama).join(", ");
-  panel.innerHTML = `<div role="status"><div class="dalam">${x ? "+" + angka(x.meter) : "0 m"}</div>
-  <h2>${x ? `${x.nama}: ${ZONA[x.tingkat]}` : "Waktu habis"}</h2></div>
-  ${contoh ? `<p>Jawaban dasar palung ${x?.tingkat === 4 ? "lainnya" : ""}: ${contoh}.</p>` : ""}
-  <button id="terus">${hasil.length < 7 ? "Soal berikutnya" : "Lihat hasil"}</button>`;
+  isi(`<div role="status"><div class="dalam">${x ? "+" + angka(x.meter) : "0 m"}</div>
+  <h2>${x ? `${x.nama}: ${LANGKA[x.tingkat].toLowerCase()}` : "Waktu habis"}</h2></div>
+  ${contoh ? `<p>Jawaban sangat langka${x?.tingkat === 4 ? " lainnya" : ""}: ${contoh}.</p>` : ""}
+  <button id="terus">${hasil.length < 7 ? "Soal berikutnya" : "Lihat hasil"}</button>`);
   $("#terus").onclick = lanjut;
   $("#terus").focus();
 }
 
 function akhir() {
-  $("#ke").textContent = harian ? `Selaman #${HARI}` : "Latihan";
-  panel.innerHTML = `<div class="dalam">${angka(total())}</div><p>dari 7.000 m. ${harian ? "Besok ada tujuh soal baru." : ""}</p>
+  isi(`<p style="margin:0 0 4px">${harian ? `Selaman #${HARI}` : "Latihan bebas"}</p><div class="dalam">${angka(total())}</div><p>dari 7.000 m. ${harian ? "Besok ada tujuh soal baru." : ""}</p>
   <ol>${hasil.map((h, i) => `<li><span>${h.nama}<small>${SOAL[urutan[i]].t}</small></span><b>${angka(h.meter)}</b></li>`).join("")}</ol>
-  <div class="baris"><button id="salin">Salin hasil</button><button id="lagi" class="lain">Latihan bebas</button></div><p id="pesan" role="status"></p>`;
+  <div class="baris"><button id="salin">Salin hasil</button><button id="lagi" class="lain">Latihan bebas</button></div><p id="pesan" role="status"></p>`, "akhir");
   $("#lagi").onclick = () => mulai(false);
   $("#salin").onclick = async () => {
     const kotak = hasil.map(h => ({ 0: "⬛", 100: "⬜", 300: "🟨", 500: "🟩", 800: "🟦", 1000: "🟪" })[h.meter]).join("");
@@ -150,6 +206,9 @@ function akhir() {
     catch { $("#pesan").textContent = teks; }
   };
 }
+hasil = baca();
+selam();
+window.kedalaman = 0;
 awal();
 }</script>
 <script type="module" src="laut.js"></script></body></html>

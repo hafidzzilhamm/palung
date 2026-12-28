@@ -18,9 +18,31 @@ Setelah mengubah soal, jalankan tes: `node tes.js`
 
 Di repo GitHub: Settings > Pages > Branch `main`, folder `/ (root)` > Save.
 
+## Struktur
+
+| File | Isi |
+|---|---|
+| `soal.js` | Bank soal dan tingkat kelangkaan |
+| `logika.js` | Pencocokan jawaban dan jadwal soal harian |
+| `index.html` | Tampilan, timer, skor, penyimpanan |
+| `laut.js` | Adegan 3D |
+| `audio.js` | Suara laut, mesin, gelembung, dan efek jawaban (dibuat langsung oleh browser) |
+| `rust/` dan `mesin.wasm` | Simulasi kawanan ikan dan pembentuk tebing |
+| `model/` | Model hewan |
+
+## Mengubah bagian Rust
+
+Hanya perlu kalau `rust/src/lib.rs` diubah:
+
+```
+rustup target add wasm32-unknown-unknown
+cd rust && cargo build --release --target wasm32-unknown-unknown
+cp target/wasm32-unknown-unknown/release/mesin.wasm ..
+```
+
 ## Grafik
 
-Adegan laut ada di `laut.js`, memakai [three.js](https://threejs.org) 0.170.0 (MIT) dari CDN jsDelivr, jadi perlu internet. Bajaj, kapal pinisi, tebing, dan ubur-ubur dibuat dari kode.
+Adegan laut ada di `laut.js`, memakai [three.js](https://threejs.org) 0.170.0 (MIT) dari CDN jsDelivr, jadi perlu internet. Kapal selam, kapal pinisi, tebing, karang, dan ubur-ubur dibuat dari kode.
 
 Kredit model di folder `model/` (tekstur dan geometri diperkecil):
 

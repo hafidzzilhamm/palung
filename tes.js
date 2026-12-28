@@ -39,4 +39,17 @@ const sePutaran = [...Array(h).keys()].flatMap(i => soalHarian(i, n));
 assert.equal(new Set(sePutaran).size, h * 7);
 assert.deepEqual(soalHarian(9, n), soalHarian(9, n));
 assert.equal(nomorHari(new Date(2026, 11, 28, 23, 59)), 1);
+// Mesin Rust: ikan tidak boleh hilang, bertumpuk, atau menabrak kapal selam setelah 60 detik simulasi.
+const m = new WebAssembly.Instance(new WebAssembly.Module(require("fs").readFileSync(__dirname + "/mesin.wasm"))).exports;
+new Float64Array(m.memory.buffer, m.kisi(), 4096).fill(1);
+assert.equal(m.lapis(3.3, -7.8, 2, 64), .75);
+const ikan = () => new Float32Array(m.memory.buffer, m.kawanan(0), 30 * 6);
+for (let i = 0; i < 30; i++) ikan().set([(i % 6) * .5, Math.floor(i / 6) * .3, -6, -1, 0, 0], i * 6);
+for (let i = 0; i < 1800; i++) m.langkah(0, 30, 1 / 30, 1, .6, Math.cos(i / 200) * 6, 0, Math.sin(i / 200) * 2.6 - 5.8, 0, 0, 0);
+const titik = Array.from({ length: 30 }, (_, i) => [...ikan().subarray(i * 6, i * 6 + 3)]);
+for (const a of titik) {
+  assert(a.every(Number.isFinite) && Math.hypot(...a) < 16, "ikan keluar dari area");
+  assert(Math.hypot(...a) > 1.2, "ikan menembus kapal selam");
+  for (const b of titik) assert(a === b || Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > .12, "ikan bertumpuk");
+}
 console.log(`Lolos: ${n} soal, ${SOAL.reduce((a, s) => a + daftar(s).length, 0)} jawaban`);
