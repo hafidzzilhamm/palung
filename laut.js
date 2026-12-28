@@ -143,6 +143,10 @@ ${endapan ? "{float na=inverseTransformDirection(normalize(vNormal),viewMatrix).
   return mat;
 };
 
+// Kabari layar muat, lalu beri browser waktu sebentar untuk menggambarnya sebelum lanjut menghitung.
+const tahap = (bagian, teks) => { window.muat?.(bagian, teks); return new Promise(r => setTimeout(r, 40)); };
+await tahap(.4, "Mengisi air laut");
+
 /* ---------- Derau dan tekstur ---------- */
 const acakTetap = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const rnd = acakTetap(4242), kisi = [...Array(4096)].map(rnd), halus = x => x * x * (3 - 2 * x);
@@ -239,6 +243,7 @@ function loft(st, e = 2.6, nu = 48, nv = 36) {
 }
 const pipa = (titik, r, n = 24) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(titik.map(p => new THREE.Vector3(...p))), n, r, 8);
 
+await tahap(.55, "Membentuk tebing palung");
 /* ---------- Tebing palung ---------- */
 function tebing(sisi) {
   const L = 34, T = 72, geo = new THREE.PlaneGeometry(L, T, ringan ? 60 : 84, ringan ? 190 : 250), p = geo.attributes.position, uv = geo.attributes.uv, c = [];
@@ -399,6 +404,7 @@ const gelembung = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), ne
 gelembung.frustumCulled = false; gelembung.renderOrder = 7; scene.add(gelembung);
 const dataG = [...Array(NG)].map(() => ({ u: 9, r: 0, p: new THREE.Vector3(), f: rnd() * 6 }));
 
+await tahap(.7, "Menyiapkan kapal selam");
 /* ---------- Kapal selam riset ---------- */
 const selam = new THREE.Group(), badan = new THREE.Group();
 selam.add(badan); scene.add(selam);
@@ -543,6 +549,7 @@ scene.add(kapal);
   pasang(new THREE.PlaneGeometry(.64, .4, 14, 4), bendera, -3.85, 2.0, 0, 0, 0, 0, kapal);
 }
 
+await tahap(.82, "Memanggil penghuni laut");
 /* ---------- Hewan ---------- */
 const hewan = [], kawanan = [];
 let perlu = true, W = 5; // perlu: paksa gambar ulang saat mode "kurangi gerakan"
@@ -968,7 +975,9 @@ function gambar(ms) {
   scene.updateMatrixWorld();
   lukis(ey, g, d, malam);
 }
+await tahap(.94, "Siap menyelam");
 ukuran(); ukurRuang(); offY = tujuY;
 document.body.prepend(renderer.domElement);
 document.body.classList.add("tigade");
-requestAnimationFrame(gambar);
+gambar(performance.now()); // bingkai pertama paling berat, jadi digambar selagi layar muat masih menutupi
+window.muat?.(1);

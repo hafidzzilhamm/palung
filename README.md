@@ -58,6 +58,8 @@ Efek yang dipakai, semuanya ditulis di `laut.js` tanpa library tambahan:
 - **Cahaya volumetrik**: sinar matahari dan lampu kapal selam ditelusuri per piksel, lengkap dengan bayangannya.
 - **Bloom emisif**, **tone mapping ACES**, dan **color grading** yang berubah menurut kedalaman.
 
+Selama 3D disiapkan, layar muat tampil dan terisi mengikuti tahap di `laut.js`. Kalau 3D gagal dimuat, game tetap terbuka dengan latar sederhana.
+
 Kalau perangkat tidak sanggup 30 fps, efek dilepas satu per satu: pantulan, cahaya volumetrik, bayangan, lalu resolusi.
 
 Kakap merah, ekor kuning, hiu, dan gurita juga dibentuk dari kode, jadi bebas dipakai tanpa kredit. Satu-satunya model dari luar adalah `model/barramundi.glb`, dari Khronos glTF Sample Assets dengan lisensi CC0 (domain publik, tidak wajib kredit).

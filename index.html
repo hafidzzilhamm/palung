@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Game trivia harian berbahasa Indonesia. Pemain menjawab 7 pertanyaan dalam 20 detik; makin langka jawabannya, makin dalam kapal selam riset turun ke palung laut. Pemandangan laut 3D realistis dengan kapal pinisi, karang, ikan, dan hiu. Mirip Krillion, rare-answer trivia.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#04182a">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--ink:#f2f8fa;--redup:#b3cbd5;--garis:#ffffff24;--cyan:#7fdcea}
 *{box-sizing:border-box;min-width:0}
@@ -66,12 +66,40 @@ ol{list-style:none;padding:0;margin:0 0 16px}
 li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--garis);line-height:1.3}
 li small{display:block;font-size:13px;color:var(--redup)}li b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#muat{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:radial-gradient(120% 75% at 50% -12%,#4fb9cccc,#2b8ea666 35%,#0f5f7e00 100%),linear-gradient(#0d5a78,#06304b 45%,#020c17);transition:opacity .9s,visibility .9s}
+.siap #muat{opacity:0;visibility:hidden}
+#nama{position:relative;pointer-events:none;font-size:clamp(68px,22vw,150px);font-weight:700;letter-spacing:-.045em;line-height:1.25;color:#ffffff2e;padding:0 .06em}
+#nama b{position:absolute;inset:0;overflow:hidden;font-weight:inherit;transform:translateY(calc(100% - var(--p,.12)*100%))}
+#nama i{display:block;font-style:normal;padding:inherit;color:var(--ink);transform:translateY(calc(var(--p,.12)*100% - 100%))}
+#nama b,#nama i{padding:0 .06em;transition:transform 1.4s cubic-bezier(.3,.6,.3,1)}#nama i{margin:0 -.06em}
+#muat p{margin:0;min-height:24px;color:#dcebf0}
+#lewati{margin-top:14px}#lewati[hidden]{display:none}
+#rekor{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 2px 0;background:none;color:var(--redup);font-weight:500;text-align:left}
+#rekor b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}#rekor span:last-child{color:var(--cyan)}
+@media(hover:hover){#rekor:hover{background:none;color:var(--ink)}}
+li.puncak b{color:var(--cyan)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="beranda">
+<div id="muat"><div id="nama" role="img" aria-label="Palung">Palung<b><i>Palung</i></b></div><p role="status">Membuka peta laut</p><button id="lewati" class="lain" hidden>Main tanpa menunggu</button></div>
+<script>
+// Layar muat. laut.js memanggil muat(bagian, teks) di tiap tahap; muat(1) membukanya.
+// Kalau 3D gagal dimuat, layar tetap dibuka dan game memakai latar sederhana.
+window.muat = (bagian, teks) => {
+  document.getElementById("nama").style.setProperty("--p", bagian);
+  if (teks) document.querySelector("#muat p").textContent = teks;
+  if (bagian < 1) return;
+  document.body.classList.add("siap");
+  document.querySelector("main")?.removeAttribute("inert");
+};
+addEventListener("error", e => { if (!/ResizeObserver/.test(e.message)) muat(1); });
+addEventListener("unhandledrejection", () => muat(1));
+document.getElementById("lewati").onclick = () => muat(1);
+setTimeout(() => { document.getElementById("lewati").hidden = false; }, 8000);
+</script>
 <div id="gelap"></div>
 <svg id="cadangan" viewBox="0 0 230 120" aria-hidden="true"><path d="M70 28h90q50 4 58 32-10 26-58 30H70z" fill="#e6ecec"/><path d="M78 30q40-20 92 0z" fill="#e5a021"/><circle cx="66" cy="59" r="35" fill="#bfeaf0" opacity=".45"/><path d="M96 28v62" stroke="#8b989e" stroke-width="6"/><rect x="40" y="96" width="150" height="14" rx="7" fill="#cfd8d9"/><path d="M200 44l22-14v58l-22-14z" fill="#e5a021"/></svg>
-<main><header id="atas"><strong>PALUNG</strong><div id="langkah" role="img" aria-label="Kemajuan soal"></div><button id="suara" aria-label="Matikan suara" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="bunyi" d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/><path class="diam" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
+<main inert><header id="atas"><strong>PALUNG</strong><div id="langkah" role="img" aria-label="Kemajuan soal"></div><button id="suara" aria-label="Matikan suara" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="bunyi" d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/><path class="diam" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
 <div id="tengah"><div><div id="meter"></div><div id="zona"></div></div><div id="skala" aria-hidden="true"><b></b><span style="top:0">0</span><span style="top:50%">3.500</span><span style="top:100%">7.000</span></div></div>
 <section id="panel"></section></main>
 <script src="soal.js"></script><script src="logika.js"></script><script src="audio.js"></script>
@@ -83,11 +111,24 @@ const ZONA = [[6000, "Zona hadal, wilayah palung"], [4000, "Zona abisal"], [1000
 const angka = n => n.toLocaleString("id-ID") + " m";
 
 const HARI = nomorHari(new Date()), KUNCI = "palung-" + HARI;
-const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch { return []; } };
-const simpan = h => { try { localStorage.setItem(KUNCI, JSON.stringify(h)); } catch {} };
+const baca = (k = KUNCI) => { try { const a = JSON.parse(localStorage.getItem(k)); return Array.isArray(a) ? a : []; } catch { return []; } };
+const simpan = (h, k = KUNCI) => { try { localStorage.setItem(k, JSON.stringify(h)); } catch {} };
 
 let harian, urutan, hasil, jam;
-const total = () => hasil.reduce((a, h) => a + h.meter, 0);
+const jumlah = h => h.reduce((a, x) => a + x.meter, 0), total = () => jumlah(hasil);
+
+// Semua selaman yang selesai, terbaru dulu. Harian dibaca dari simpanan tiap hari, latihan dari "palung-latihan".
+function riwayat() {
+  let kunci = [];
+  try { kunci = Object.keys(localStorage); } catch {}
+  const hari = kunci.map(k => /^palung-(\d+)$/.exec(k)).filter(Boolean).map(([k, n]) => ({ nama: `Selaman #${n}`, hari: +n, waktu: +new Date(2026, 11, 27 + +n), isi: baca(k) }));
+  return [
+    ...hari.filter(r => r.isi.length > 6).map(r => ({ ...r, meter: jumlah(r.isi) })),
+    ...baca("palung-latihan").map(r => ({ nama: "Latihan", ...r })),
+  ].sort((a, b) => b.waktu - a.waktu);
+}
+const tertinggi = daftar => daftar.reduce((a, r) => !a || r.meter > a.meter ? r : a, null);
+const tanggal = w => new Date(w).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
 function selam() {
   window.kedalaman = total();
@@ -111,7 +152,7 @@ let tampil = -1;
 // Ganti isi panel dengan transisi halus.
 function isi(html, kelas = "") {
   document.body.classList.remove("beranda", "akhir", "mepet");
-  if (kelas) document.body.classList.add(kelas);
+  if (kelas) document.body.classList.add(...kelas.split(" "));
   panel.innerHTML = html;
   panel.scrollTop = 0;
   if (!matchMedia("(prefers-reduced-motion:reduce)").matches) panel.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
@@ -127,11 +168,25 @@ $("#suara").onclick = () => { suara.ganti(); tombolSuara(); };
 tombolSuara();
 
 function awal() {
-  const lama = baca();
+  const lama = hasil = baca(), puncak = tertinggi(riwayat());
+  selam();
+  window.kedalaman = 0;
   isi(`<h1>Palung</h1><p>Tujuh pertanyaan, ${DETIK} detik per soal. Makin langka jawabanmu, makin dalam kapal selammu turun ke palung.</p>
-  <div class="baris"><button id="main">${lama.length > 6 ? "Lihat hasil hari ini" : lama.length ? "Lanjutkan selaman" : "Selam hari ini"}</button><button id="latihan" class="lain">Latihan bebas</button></div>`, "beranda");
+  <div class="baris"><button id="main">${lama.length > 6 ? "Hasil hari ini" : lama.length ? "Lanjutkan selaman" : "Selam hari ini"}</button><button id="latihan" class="lain">Latihan bebas</button></div>
+  <button id="rekor">${puncak ? `<span>Skor tertinggi <b>${angka(puncak.meter)}</b></span><span>Riwayat</span>` : `<span>Belum ada skor</span><span>Riwayat</span>`}</button>`, "beranda");
+  $("#rekor").onclick = catatan;
   $("#main").onclick = () => mulai(true);
   $("#latihan").onclick = () => mulai(false);
+}
+
+function catatan() {
+  const semua = riwayat(), puncak = tertinggi(semua);
+  isi(puncak ? `<p style="margin:0 0 4px">Skor tertinggi sepanjang masa</p><div class="dalam">${angka(puncak.meter)}</div>
+  <p>${puncak.nama}, ${tanggal(puncak.waktu)}. ${semua.length} selaman selesai, rata-rata ${angka(Math.round(jumlah(semua) / semua.length))}.</p>
+  <ol>${semua.slice(0, 100).map(r => `<li${r === puncak ? ' class="puncak"' : ""}><span>${r.nama}<small>${tanggal(r.waktu)}${r === puncak ? ", tertinggi" : ""}</small></span><b>${angka(r.meter)}</b></li>`).join("")}</ol>
+  ${semua.length > 100 ? "<p>Menampilkan 100 selaman terbaru.</p>" : ""}<button id="kembali">Kembali</button>`
+  : `<h2>Belum ada riwayat</h2><p>Selesaikan tujuh soal sekali, lalu skormu muncul di sini.</p><button id="kembali">Kembali</button>`, "beranda akhir");
+  $("#kembali").onclick = awal;
 }
 
 function mulai(h) {
@@ -182,6 +237,7 @@ function nilai(soal, x) {
   clearInterval(jam);
   hasil.push({ nama: x ? x.nama : "Waktu habis", meter: x ? x.meter : 0 });
   if (harian) simpan(hasil);
+  else if (hasil.length > 6) simpan([...baca("palung-latihan"), { waktu: Date.now(), meter: total() }], "palung-latihan");
   x ? suara.benar(x.tingkat) : suara.habis();
   selam();
   const contoh = acak(daftar(soal).filter(y => y.tingkat === 4 && y !== x && y.nama !== x?.nama)).slice(0, 3).map(y => y.nama).join(", ");
@@ -194,9 +250,13 @@ function nilai(soal, x) {
 }
 
 function akhir() {
-  isi(`<p style="margin:0 0 4px">${harian ? `Selaman #${HARI}` : "Latihan bebas"}</p><div class="dalam">${angka(total())}</div><p>dari 7.000 m. ${harian ? "Besok ada tujuh soal baru." : ""}</p>
+  // Selaman yang sedang ditampilkan dibandingkan dengan semua selaman lain.
+  const semua = riwayat(), ini = semua.find(r => harian ? r.hari === HARI : r.hari === undefined), lain = tertinggi(semua.filter(r => r !== ini));
+  const rekor = !lain ? "" : total() > lain.meter ? "Ini skor tertinggimu sepanjang masa!" : `Skor tertinggimu ${angka(lain.meter)}.`;
+  isi(`<p style="margin:0 0 4px">${harian ? `Selaman #${HARI}` : "Latihan bebas"}</p><div class="dalam">${angka(total())}</div><p>dari 7.000 m. ${rekor} ${harian ? "Besok ada tujuh soal baru." : ""}</p>
   <ol>${hasil.map((h, i) => `<li><span>${h.nama}<small>${SOAL[urutan[i]].t}</small></span><b>${angka(h.meter)}</b></li>`).join("")}</ol>
-  <div class="baris"><button id="salin">Salin hasil</button><button id="lagi" class="lain">Latihan bebas</button></div><p id="pesan" role="status"></p>`, "akhir");
+  <div class="baris"><button id="salin">Salin hasil</button><button id="lagi" class="lain">Latihan bebas</button><button id="riwayat" class="lain">Riwayat skor</button></div><p id="pesan" role="status"></p>`, "akhir");
+  $("#riwayat").onclick = catatan;
   $("#lagi").onclick = () => mulai(false);
   $("#salin").onclick = async () => {
     const kotak = hasil.map(h => ({ 0: "⬛", 100: "⬜", 300: "🟨", 500: "🟩", 800: "🟦", 1000: "🟪" })[h.meter]).join("");
@@ -205,9 +265,6 @@ function akhir() {
     catch { $("#pesan").textContent = teks; }
   };
 }
-hasil = baca();
-selam();
-window.kedalaman = 0;
 awal();
 }</script>
-<script type="module" src="laut.js"></script></body></html>
+<script type="module" src="laut.js" onerror="muat(1)"></script></body></html>
