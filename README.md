@@ -4,7 +4,9 @@ Game trivia harian berbahasa Indonesia, terinspirasi dari Krillion. Jawab 7 pert
 
 ## Main
 
-Buka `index.html` di browser. Tidak perlu instalasi.
+Paling mudah lewat GitHub Pages (lihat di bawah). Untuk mencoba di komputer sendiri, jalankan `python3 -m http.server` di folder ini lalu buka http://localhost:8000.
+
+Kalau `index.html` dibuka langsung dengan klik dua kali, permainan tetap jalan tetapi memakai gambar 2D sederhana, karena browser memblokir model 3D dari file lokal.
 
 ## Mengubah soal
 
@@ -15,3 +17,12 @@ Setelah mengubah soal, jalankan tes: `node tes.js`
 ## Online gratis dengan GitHub Pages
 
 Di repo GitHub: Settings > Pages > Branch `main`, folder `/ (root)` > Save.
+
+## Grafik
+
+Adegan laut ada di `laut.js`, memakai [three.js](https://threejs.org) 0.170.0 (MIT) dari CDN jsDelivr, jadi perlu internet. Bajaj, kapal pinisi, tebing, dan ubur-ubur dibuat dari kode.
+
+Kredit model di folder `model/` (tekstur dan geometri diperkecil):
+
+- `hiu.glb`, `gurita.glb`, `kakap.glb`: [Babylon.js Assets](https://github.com/BabylonJS/Assets), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- `barramundi.glb`: [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish), CC0
