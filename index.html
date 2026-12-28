@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Palung</title>
+<meta name="claude:search" content="Game trivia harian berbahasa Indonesia. Pemain menjawab 7 pertanyaan dalam 20 detik; makin langka jawabannya, makin dalam bajaj selam turun ke palung laut. Bergambar kapal pinisi, laut, dan hewan laut. Mirip Krillion, rare-answer trivia.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0b3340;--aksen:#ff5a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:500 17px/1.45 "Baloo 2",system-ui,sans-serif;color:var(--ink);background:#04141d;overflow:hidden;position:relative}
+#dunia{position:absolute;inset:0 0 auto;height:700vh;transition:transform 2s cubic-bezier(.4,0,.2,1);
+background:linear-gradient(#ffd9a8 0,#ffeccb 62vh,#19b5b8 62vh,#0d8fa3 130vh,#0a5f7f 240vh,#083a58 380vh,#06212f 520vh,#030d14 700vh)}
+#dunia svg{position:absolute;overflow:visible}
+#pinisi{width:min(300px,64vw);left:4%;top:62vh;transform:translateY(-88%)}
+.hewan{width:clamp(80px,20vw,170px)}
+#bajaj{position:absolute;left:50%;bottom:7%;width:clamp(120px,24vw,180px);margin-left:calc(clamp(120px,24vw,180px)/-2);animation:apung 3s ease-in-out infinite alternate}
+@keyframes apung{to{transform:translateY(-9px) rotate(-2deg)}}
+main{position:relative;height:100%;max-width:640px;margin:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+main>*{pointer-events:auto}
+#atas{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#atas span{background:#fff;border-radius:99px;padding:4px 16px}
+#panel{background:#fff;border-radius:24px;padding:18px 20px;max-height:calc(100% - 50px);overflow:auto;box-shadow:0 8px 0 #0003}
+h1{font-size:52px;font-weight:800;line-height:1;margin:0 0 6px}
+h2{font-size:clamp(22px,5.4vw,28px);font-weight:700;line-height:1.15;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 12px}
+button,input{font:inherit;min-height:48px;border-radius:14px}
+button{border:0;padding:8px 20px;font-weight:700;background:var(--aksen);color:#2b0703;cursor:pointer}
+button.lain{background:#d8f0ef;color:var(--ink)}
+input{flex:1;width:100%;border:2px solid var(--ink);padding:8px 14px;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid #0a5f7f;outline-offset:2px}
+.baris{display:flex;gap:10px;flex-wrap:wrap}
+form.baris{flex-wrap:nowrap}
+#waktu{height:10px;border-radius:9px;background:#d8f0ef;margin-bottom:12px;overflow:hidden}
+#waktu i{display:block;height:100%;background:var(--aksen)}
+#pesan{min-height:25px;margin:8px 0 0}
+.dalam{font-size:44px;font-weight:800;line-height:1;margin-bottom:6px}
+ol{list-style:none;padding:0;margin:0 0 14px}
+li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #0b334026;line-height:1.25}
+li small{display:block;font-size:14px}li b{flex:none}
+@media(prefers-reduced-motion:reduce){#dunia{transition:none}#bajaj{animation:none}}
+</style></head><body>
+<div id="dunia" aria-hidden="true">
+<svg id="pinisi" viewBox="0 0 300 220"><path d="M92 20v150M190 6v164" stroke="#5b2e1c" stroke-width="6"/><path d="M96 24q60 50 50 126H96z" fill="#fff"/><path d="M194 10q66 60 56 140h-56z" fill="#fff"/><path d="M88 34q-46 60-66 116h66z" fill="#ff5a4a"/><path d="M186 20q-34 60-32 130h32z" fill="#ffe3c2"/><path d="M8 158q70 20 150 14t138-26q-12 60-48 70H56Q22 206 8 158z" fill="#7a3d23"/><path d="M20 182q80 20 262-10-10 32-34 44H56q-24-8-36-34z" fill="#5b2e1c"/><path d="M296 146l-60 12" stroke="#5b2e1c" stroke-width="6"/></svg>
+</div>
+<svg id="bajaj" viewBox="0 0 180 140" aria-hidden="true"><path d="M150 84l24-16v44z" fill="#b8321f"/><path d="M22 74Q24 20 78 20h42q34 0 36 54v22q0 16-16 16H34Q14 112 12 96q0-16 10-22z" fill="#ff5a4a"/><path d="M12 92h144v4q0 16-16 16H34Q14 112 12 92z" fill="#cf3b2a"/><path d="M34 72q4-40 42-40v40z" fill="#c9f5f2"/><path d="M86 32h28q24 0 26 40H86z" fill="#c9f5f2"/><path d="M42 66q4-24 22-28l-14 30z" fill="#fff"/><circle cx="106" cy="54" r="11" fill="#9c5a3c"/><path d="M94 52q0-15 13-15t12 13z" fill="#1c1c28"/><path d="M90 72q2-9 16-9t16 9z" fill="#ffe3c2"/><circle cx="102" cy="55" r="1.8"/><path d="M70 20v-14h16" fill="none" stroke="#cf3b2a" stroke-width="7"/><circle cx="16" cy="88" r="8" fill="#fff3b0"/><g fill="#1f2a33"><circle cx="42" cy="114" r="15"/><circle cx="126" cy="114" r="15"/></g><g fill="#9fb4ba"><circle cx="42" cy="114" r="6"/><circle cx="126" cy="114" r="6"/></g></svg>
+<main><div id="atas"><span id="ke">Palung</span><span id="meter">0 m</span></div><section id="panel"></section></main>
+<script src="soal.js"></script><script src="logika.js"></script>
+<script>{
+const $ = s => document.querySelector(s), panel = $("#panel");
+const DETIK = 20, ZONA = ["Permukaan", "Terumbu karang", "Zona senja", "Zona gelap", "Dasar palung"];
+const angka = n => n.toLocaleString("id-ID") + " m";
+
+const GAMBAR = {
+penyu: '<path d="M30 60L4 92l40-12M96 62l26 32-44-14" fill="#4f8f4a"/><path d="M22 54q38-52 84 0-42 34-84 0z" fill="#2f6b45"/><path d="M44 42l18-12 20 10-4 18H50z" fill="#5fae62"/><circle cx="118" cy="46" r="13" fill="#6fbf6a"/><circle cx="122" cy="43" r="2.5"/>',
+pari: '<path d="M64 20q60 16 62 44-34-8-44 20l-18 8-18-8Q36 56 2 64q2-28 62-44z" fill="#123f5e"/><path d="M64 90q6 24-8 38" fill="none" stroke="#123f5e" stroke-width="4"/><path d="M52 40l-8 14M76 40l8 14" stroke="#c9f5f2" stroke-width="4"/>',
+gurita: '<g fill="none" stroke="#e8794f" stroke-width="11" stroke-linecap="round"><path d="M42 66Q36 100 10 98M54 72q0 36-20 46M74 72q0 36 20 46M86 66q6 34 32 32M64 72v44"/></g><path d="M34 60Q26 8 64 8t30 52q-6 22-30 22T34 60z" fill="#ff9468"/><circle cx="52" cy="52" r="7" fill="#fff"/><circle cx="76" cy="52" r="7" fill="#fff"/><circle cx="53" cy="53" r="3"/><circle cx="75" cy="53" r="3"/>',
+ubur: '<g fill="none" stroke="#ffb3c7" stroke-width="4"><path d="M38 60q-10 24 0 40t-4 28M56 62q8 24 0 40t2 28M74 62q-8 24 0 40t-2 28M92 60q10 24 0 40t4 28"/></g><path d="M22 62q2-54 43-54t43 54q-10-8-21 0-11-8-22 0-11-8-22 0-11-8-21 0z" fill="#ff8fae"/><path d="M36 44q4-24 24-26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+rajalaut: '<path d="M14 66q30-30 74-18l34-20-4 38 6 34-38-16q-44 14-72-18z" fill="#3f6f96"/><path d="M48 46l8-22 16 20M50 84l4 22 18-20" fill="#2c5272"/><circle cx="32" cy="60" r="4" fill="#fff"/><g fill="#a9cde0"><circle cx="58" cy="62" r="3"/><circle cx="74" cy="72" r="3"/><circle cx="84" cy="58" r="3"/></g>',
+sungut: '<path d="M62 34Q44 2 18 22" fill="none" stroke="#6b5a72" stroke-width="4"/><circle cx="17" cy="26" r="18" fill="#c8ffe9" opacity=".25"/><circle cx="17" cy="26" r="8" fill="#c8ffe9"/><path d="M12 74q20-46 66-40 20 4 28 22l20-14-4 32 4 28-22-14q-16 24-50 20-32-4-42-34z" fill="#5a4761"/><path d="M12 74q20 6 42 0-8 20-28 22-10-8-14-22z" fill="#1a0f1c"/><path d="M16 75l5 10 5-9 6 10 5-10 6 8 4-9" fill="#fff"/><circle cx="52" cy="56" r="6" fill="#fff"/><circle cx="50" cy="57" r="3"/>'};
+// [gambar, kedalaman (m), posisi samping]
+[["penyu",400,"left:4%"],["pari",1000,"right:4%"],["gurita",1900,"left:5%"],["ubur",2700,"right:6%"],["penyu",3300,"left:3%"],["rajalaut",4000,"right:4%"],["ubur",4800,"left:7%"],["sungut",5600,"right:4%"],["rajalaut",6300,"left:4%"],["sungut",7000,"right:5%"]]
+.forEach(([g, m, sisi]) => $("#dunia").insertAdjacentHTML("beforeend", `<svg class="hewan" viewBox="0 0 130 130" style="${sisi};top:${m / 7000 * 600 + 72}vh">${GAMBAR[g]}</svg>`));
+
+const HARI = nomorHari(new Date()), KUNCI = "palung-" + HARI;
+const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch { return []; } };
+const simpan = h => { try { localStorage.setItem(KUNCI, JSON.stringify(h)); } catch {} };
+
+let harian, urutan, hasil, jam;
+const total = () => hasil.reduce((a, h) => a + h.meter, 0);
+
+function selam() {
+  $("#meter").textContent = angka(total());
+  $("#dunia").style.transform = `translateY(${-total() / 7000 * 600}vh)`;
+}
+
+function awal() {
+  const lama = baca();
+  panel.innerHTML = `<h1>Palung</h1><p>Tujuh pertanyaan, ${DETIK} detik per soal. Makin langka jawabanmu, makin dalam bajajmu menyelam.</p>
+  <div class="baris"><button id="main">${lama.length > 6 ? "Lihat hasil hari ini" : lama.length ? "Lanjutkan selaman" : "Selam hari ini"}</button><button id="latihan" class="lain">Latihan bebas</button></div>`;
+  $("#main").onclick = () => mulai(true);
+  $("#latihan").onclick = () => mulai(false);
+}
+
+function mulai(h) {
+  harian = h;
+  hasil = h ? baca() : [];
+  urutan = h ? soalHarian(HARI, SOAL.length) : acak([...SOAL.keys()]).slice(0, 7);
+  selam();
+  lanjut();
+}
+
+const lanjut = () => hasil.length < 7 ? tanya() : akhir();
+
+function tanya() {
+  const soal = SOAL[urutan[hasil.length]], batas = Date.now() + DETIK * 1000;
+  $("#ke").textContent = `Soal ${hasil.length + 1} dari 7`;
+  panel.innerHTML = `<div id="waktu"><i></i></div><h2>${soal.t}</h2>
+  <form class="baris"><input id="jawab" aria-label="Jawabanmu" placeholder="Ketik satu jawaban" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button>Jawab</button></form>
+  <p id="pesan" role="status"></p>`;
+  const kotak = $("#jawab");
+  kotak.focus();
+  clearInterval(jam);
+  jam = setInterval(() => {
+    const sisa = batas - Date.now();
+    $("#waktu i").style.width = Math.max(0, sisa / DETIK / 10) + "%";
+    if (sisa <= 0) nilai(soal, null);
+  }, 100);
+  $("form").onsubmit = e => {
+    e.preventDefault();
+    if (!kotak.value.trim()) return;
+    const x = cocokkan(soal, kotak.value);
+    if (x) return nilai(soal, x);
+    $("#pesan").textContent = `"${kotak.value.trim()}" tidak ada di daftar. Coba yang lain!`;
+    kotak.select();
+  };
+}
+
+function nilai(soal, x) {
+  clearInterval(jam);
+  hasil.push({ nama: x ? x.nama : "Waktu habis", meter: x ? x.meter : 0 });
+  if (harian) simpan(hasil);
+  selam();
+  const contoh = acak(daftar(soal).filter(y => y.tingkat === 4 && y !== x && y.nama !== x?.nama)).slice(0, 3).map(y => y.nama).join(", ");
+  panel.innerHTML = `<div role="status"><div class="dalam">${x ? "+" + angka(x.meter) : "0 m"}</div>
+  <h2>${x ? `${x.nama}: ${ZONA[x.tingkat]}` : "Waktu habis"}</h2></div>
+  ${contoh ? `<p>Jawaban dasar palung ${x?.tingkat === 4 ? "lainnya" : ""}: ${contoh}.</p>` : ""}
+  <button id="terus">${hasil.length < 7 ? "Soal berikutnya" : "Lihat hasil"}</button>`;
+  $("#terus").onclick = lanjut;
+  $("#terus").focus();
+}
+
+function akhir() {
+  $("#ke").textContent = harian ? `Selaman #${HARI}` : "Latihan";
+  panel.innerHTML = `<div class="dalam">${angka(total())}</div><p>dari 7.000 m. ${harian ? "Besok ada tujuh soal baru." : ""}</p>
+  <ol>${hasil.map((h, i) => `<li><span>${h.nama}<small>${SOAL[urutan[i]].t}</small></span><b>${angka(h.meter)}</b></li>`).join("")}</ol>
+  <div class="baris"><button id="salin">Salin hasil</button><button id="lagi" class="lain">Latihan bebas</button></div><p id="pesan" role="status"></p>`;
+  $("#lagi").onclick = () => mulai(false);
+  $("#salin").onclick = async () => {
+    const kotak = hasil.map(h => ({ 0: "⬛", 100: "⬜", 300: "🟨", 500: "🟩", 800: "🟦", 1000: "🟪" })[h.meter]).join("");
+    const teks = `Palung ${harian ? "#" + HARI : "(latihan)"}: ${angka(total())}\n${kotak}`;
+    try { await navigator.clipboard.writeText(teks); $("#pesan").textContent = "Tersalin. Tinggal tempel ke teman."; }
+    catch { $("#pesan").textContent = teks; }
+  };
+}
+awal();
+}</script></body></html>
