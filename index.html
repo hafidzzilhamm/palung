@@ -251,7 +251,9 @@ function nilai(soal, x) {
   hasil.push({ nama: x ? x.nama : "Waktu habis", meter: x ? x.meter : 0 });
   if (harian) simpan(hasil);
   else if (hasil.length > 6) simpan([...baca("palung-latihan"), { waktu: Date.now(), meter: total() }], "palung-latihan");
-  x ? suara.benar(x.tingkat) : suara.habis();
+  if (!x) suara.habis();
+  else if (x.tingkat < 4) suara.benar(x.tingkat);
+  else suara.palung(hasil.length - 1 - hasil.map(h => h.meter < 1000).lastIndexOf(true)); // berapa kali beruntun
   selam();
   const contoh = acak(daftar(soal).filter(y => y.tingkat === 4 && y !== x && y.nama !== x?.nama)).slice(0, 3).map(y => y.nama).join(", ");
   isi(`<div role="status"><div class="dalam">${x ? "+" + angka(x.meter) : "0 m"}</div>

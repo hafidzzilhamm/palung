@@ -61,6 +61,24 @@ const suara = (() => {
       [523.3, 659.3, 784, 987.8, 1318.5].slice(0, tingkat + 1).forEach((f, i) => nada(f, f * .995, 1.1, .11, { tunda: i * .1, basah: 1 }));
       for (let i = 0; i < 16; i++) letup(.2 + Math.random() * 1.2, .06);
     }),
+    // Jawaban paling langka: dentuman palung, desir naik, rentetan nada, lalu lonceng. Tiap kali beruntun, nadanya naik.
+    palung: aman(beruntun => {
+      const f = 293.7 * 2 ** (Math.min(beruntun - 1, 6) * 2 / 12), t = ac.currentTime;
+      nada(150, 36, 1, .5, { basah: .5 });
+      nada(300, 60, .16, .16, { type: "triangle", basah: .2 });
+      const s = derau(), g = kuat(0, induk), b = filter("bandpass", 300, 1.2, g);
+      s.connect(b); b.frequency.setValueAtTime(300, t); b.frequency.exponentialRampToValueAtTime(5200, t + .66);
+      g.gain.linearRampToValueAtTime(.55, t + .6); g.gain.linearRampToValueAtTime(0, t + .74);
+      s.onended = () => g.disconnect(); s.stop(t + .8);
+      [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3].forEach((r, i) => nada(f * r, f * r, .3, .05 + i * .007, { tunda: .16 + i * .06, type: "triangle", basah: .7 }));
+      [1, 3 / 2, 2, 5 / 2, 3].forEach((r, i) => { // lonceng penutup
+        nada(f * r, f * r * .999, 2, .1, { tunda: .72 + i * .012, basah: 1 });
+        nada(f * r * 2.76, f * r * 2.75, .5, .022, { tunda: .72 + i * .012, basah: 1 });
+      });
+      nada(f / 4, f / 4, 1.3, .28, { tunda: .72 });
+      for (let i = 0; i < 12; i++) nada(f * [4, 5, 6, 8][i * 7 % 4], f * [4, 5, 6, 8][i * 7 % 4], .35, .03 * (1 - i / 14), { tunda: .95 + i * .085, basah: 1 });
+      for (let i = 0; i < 18; i++) letup(.7 + Math.random() * 1.3, .06);
+    }),
     salah: aman(() => { nada(170, 105, .22, .22, { type: "triangle" }); nada(120, 80, .28, .2, { tunda: .1 }); }),
     habis: aman(() => { nada(300, 85, .9, .2, { type: "triangle", basah: 1 }); }),
     detik: aman(() => nada(880, 860, .07, .05)),
