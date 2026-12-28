@@ -33,7 +33,7 @@ Di repo GitHub: Settings > Pages > Branch `main`, folder `/ (root)` > Save.
 | `logika.js` | Pencocokan jawaban dan jadwal soal harian |
 | `index.html` | Tampilan, timer, skor, penyimpanan |
 | `laut.js` | Adegan 3D |
-| `audio.js` | Suara laut, mesin, gelembung, dan efek jawaban (dibuat langsung oleh browser) |
+| `audio.js` | Musik latar, desir laut, gelembung, dan efek jawaban (dibuat langsung oleh browser) |
 | `rust/` dan `mesin.wasm` | Simulasi kawanan ikan dan pembentuk tebing |
 | `model/` | Model ikan barramundi (CC0) |
 
