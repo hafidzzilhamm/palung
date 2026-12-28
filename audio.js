@@ -57,10 +57,16 @@ const suara = (() => {
     mulai,
     get bisu() { return bisu; },
     ganti() { bisu = !bisu; try { localStorage.setItem("palung-bisu", bisu ? "1" : "0"); } catch {} if (bisu) ac?.suspend(); else mulai(); },
-    benar: aman(tingkat => { // bunyi sonar; makin langka makin panjang nadanya
-      [523.3, 659.3, 784, 987.8, 1318.5].slice(0, tingkat + 1).forEach((f, i) => nada(f, f * .995, 1.1, .11, { tunda: i * .1, basah: 1 }));
-      for (let i = 0; i < 16; i++) letup(.2 + Math.random() * 1.2, .06);
-    }),
+    benar: aman(tingkat => [ // satu bunyi khas untuk tiap kelangkaan
+      () => { nada(210, 430, .13, .26, { basah: .25 }); nada(392, 390, .3, .09, { tunda: .1, type: "triangle", basah: .3 }); }, // sering: satu gelembung pendek
+      () => [523.3, 659.3].forEach((f, i) => { nada(f, f, .55, .15, { tunda: i * .13, basah: .5 }); nada(f * 4, f * 4, .09, .05, { tunda: i * .13 }); }), // umum: dua ketukan marimba
+      () => [0, .34, .68].forEach((tunda, i) => { nada(1046.5, 1030, .9, .17 / (1 + i * 1.4), { tunda, basah: 1 }); nada(1568, 1550, .5, .06 / (1 + i * 1.4), { tunda, basah: 1 }); }), // jarang: sonar yang memantul
+      () => { // langka: petikan harpa naik, ditutup akor
+        [392, 493.9, 587.3, 784, 987.8, 1174.7].forEach((f, i) => nada(f, f, .8, .12, { tunda: i * .075, type: "triangle", basah: .8 }));
+        [784, 987.8, 1174.7, 1568].forEach(f => nada(f, f * .998, 1.7, .07, { tunda: .5, basah: 1 })); nada(98, 96, 1.1, .2, { tunda: .5 });
+        for (let i = 0; i < 12; i++) letup(.4 + Math.random(), .06);
+      },
+    ][tingkat]()),
     // Jawaban paling langka: dentuman palung, desir naik, rentetan nada, lalu lonceng. Tiap kali beruntun, nadanya naik.
     palung: aman(beruntun => {
       const f = 293.7 * 2 ** (Math.min(beruntun - 1, 6) * 2 / 12), t = ac.currentTime;
@@ -80,7 +86,10 @@ const suara = (() => {
       for (let i = 0; i < 18; i++) letup(.7 + Math.random() * 1.3, .06);
     }),
     salah: aman(() => { nada(170, 105, .22, .22, { type: "triangle" }); nada(120, 80, .28, .2, { tunda: .1 }); }),
-    habis: aman(() => { nada(300, 85, .9, .2, { type: "triangle", basah: 1 }); }),
+    habis: aman(() => { // dua klakson turun, lalu lambung berderit
+      [[311, 0], [233, .24]].forEach(([f, tunda]) => { nada(f, f * .97, .34, .15, { tunda, type: "triangle" }); nada(f * 1.01, f * .98, .34, .1, { tunda, type: "triangle" }); });
+      nada(120, 42, 1.3, .3, { tunda: .5, type: "triangle", basah: 1 });
+    }),
     detik: aman(() => nada(880, 860, .07, .05)),
   };
 })();
